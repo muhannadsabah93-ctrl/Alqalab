@@ -28,6 +28,7 @@
             --btn-south: #064e3b;
             --btn-search: #7c2d12;
             --btn-table: #334155;
+            --btn-position: #4c1d95;
             
             --accent-gold: #fbbf24;
             --accent-cyan: #38bdf8;
@@ -151,7 +152,7 @@
             border: 1px solid var(--border-color);
             border-radius: 16px;
             padding: 20px 25px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -191,6 +192,160 @@
             display: flex;
             align-items: center;
             gap: 12px;
+        }
+
+        /* Top Warehouse Stock Bar ("الموجود في المخزن - الأحواض") */
+        .top-warehouse-bar {
+            background-color: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        }
+
+        .top-warehouse-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .top-warehouse-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .top-warehouse-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Tanks / Basins Grid ("أحواض وتحتها أرقام") */
+        .warehouse-basins-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 1100px) {
+            .warehouse-basins-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .warehouse-basins-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .basin-card {
+            background: rgba(15, 23, 42, 0.82);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .basin-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-gold);
+        }
+
+        .basin-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .basin-tank {
+            width: 100%;
+            max-width: 140px;
+            height: 82px;
+            border: 3px solid #475569;
+            border-top: none;
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 16px;
+            background: rgba(9, 13, 22, 0.9);
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 -6px 14px rgba(0, 0, 0, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .basin-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            transition: height 0.5s ease;
+            opacity: 0.88;
+        }
+
+        .basin-fill.sand { background: linear-gradient(180deg, #f59e0b, #b45309); }
+        .basin-fill.gravel { background: linear-gradient(180deg, #94a3b8, #475569); }
+        .basin-fill.cement { background: linear-gradient(180deg, #cbd5e1, #64748b); }
+        .basin-fill.additive { background: linear-gradient(180deg, #38bdf8, #0369a1); }
+        .basin-fill.fuel { background: linear-gradient(180deg, #10b981, #047857); }
+
+        .basin-percent-badge {
+            position: relative;
+            z-index: 2;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #ffffff;
+            background: rgba(0, 0, 0, 0.55);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .basin-number-box {
+            margin-top: 10px;
+            width: 100%;
+            background: rgba(30, 41, 59, 0.75);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 10px;
+            padding: 6px 8px;
+        }
+
+        .basin-main-num {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--accent-cyan);
+            line-height: 1.2;
+        }
+
+        .basin-main-num.low-stock {
+            color: #f87171;
+        }
+
+        .basin-sub-stats {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-top: 3px;
+            display: flex;
+            justify-content: space-around;
+            gap: 4px;
         }
 
         /* Connection Status */
@@ -309,7 +464,7 @@
         /* Buttons Grid */
         .main-buttons-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
             gap: 15px;
         }
 
@@ -318,7 +473,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 22px 16px;
+            padding: 20px 14px;
             border-radius: 14px;
             border: 1px solid rgba(255, 255, 255, 0.1);
             color: #ffffff;
@@ -334,14 +489,15 @@
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
         }
 
-        .btn-action i { font-size: 2rem; margin-bottom: 10px; }
-        .btn-action span.btn-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 4px; }
-        .btn-action span.btn-desc { font-size: 0.78rem; opacity: 0.8; }
+        .btn-action i { font-size: 1.9rem; margin-bottom: 10px; }
+        .btn-action span.btn-title { font-size: 1.02rem; font-weight: 800; margin-bottom: 4px; }
+        .btn-action span.btn-desc { font-size: 0.76rem; opacity: 0.85; }
 
         .btn-north-site { background: linear-gradient(135deg, rgba(30, 58, 138, 0.9), rgba(29, 78, 216, 0.9)); border-color: #3b82f6; }
         .btn-south-site { background: linear-gradient(135deg, rgba(6, 78, 59, 0.9), rgba(4, 120, 87, 0.9)); border-color: #10b981; }
         .btn-search-site { background: linear-gradient(135deg, rgba(124, 45, 18, 0.9), rgba(194, 65, 12, 0.9)); border-color: #f97316; }
         .btn-table-site { background: linear-gradient(135deg, rgba(51, 65, 85, 0.9), rgba(71, 85, 105, 0.9)); border-color: #64748b; }
+        .btn-position-site { background: linear-gradient(135deg, rgba(76, 29, 149, 0.92), rgba(109, 40, 217, 0.92)); border-color: #a78bfa; }
 
         /* Search Bar & Camera Box Style */
         .search-box-wrapper {
@@ -438,15 +594,18 @@
             padding: 15px;
         }
 
-        /* ضمان ظهور نافذة الإضافة والتعديل دائماً فوق نافذة الجدول العام والبحث */
         #entryFormModal {
             z-index: 1100;
+        }
+
+        #stockAdjustModal {
+            z-index: 1200;
         }
 
         .modal-overlay.active { opacity: 1; visibility: visible; }
 
         .modal-container {
-            background-color: rgba(19, 27, 46, 0.95);
+            background-color: rgba(19, 27, 46, 0.96);
             backdrop-filter: blur(10px);
             border: 1px solid var(--border-color);
             border-radius: 16px;
@@ -457,8 +616,8 @@
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
         }
 
-        .modal-container.large { max-width: 1150px; }
-        .modal-container.small { max-width: 420px; }
+        .modal-container.large { max-width: 1180px; }
+        .modal-container.small { max-width: 460px; }
 
         .modal-header {
             padding: 18px 24px;
@@ -496,6 +655,116 @@
         }
         .form-control:focus {
             border-color: var(--accent-cyan);
+        }
+
+        /* Tabs inside Position ("الموقف") Modal */
+        .pos-main-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+        .pos-tab-btn {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .pos-tab-btn:hover {
+            color: #fff;
+            border-color: var(--accent-cyan);
+        }
+
+        .pos-tab-btn.active {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border-color: #60a5fa;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+
+        .pos-tab-btn.expense-tab.active {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            border-color: #f87171;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+        }
+
+        .pos-sub-logs-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            background: rgba(15, 23, 42, 0.65);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .pos-log-pill {
+            background: rgba(30, 41, 59, 0.75);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .pos-log-pill.active {
+            background: rgba(16, 185, 129, 0.22);
+            color: #6ee7b7;
+            border-color: #10b981;
+        }
+
+        .sync-info-box {
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-top: 12px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .sync-stat-item {
+            background: rgba(15, 23, 42, 0.7);
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .sync-stat-label {
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .sync-stat-value {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--accent-cyan);
+        }
+
+        .sync-stat-value.deficit {
+            color: #f87171;
+        }
+
+        .sync-stat-value.ok {
+            color: #34d399;
         }
 
         /* Multi-Dimension Group Styling */
@@ -671,6 +940,7 @@
         .btn-secondary { background-color: #334155; color: #cbd5e1; }
         .btn-danger { background-color: #dc2626; color: #fff; }
         .btn-success { background-color: #059669; color: #fff; }
+        .btn-warning { background-color: #d97706; color: #fff; }
 
         .error-message { color: #f87171; font-size: 0.82rem; margin-top: 5px; display: none; }
 
@@ -835,6 +1105,25 @@
             </div>
         </div>
 
+        <!-- Top Warehouse Basins ("أحواض المواد الموجودة في المخزن وتحتها أرقام") -->
+        <div class="top-warehouse-bar">
+            <div class="top-warehouse-header">
+                <div class="top-warehouse-title">
+                    <i class="fa-solid fa-fill-drip"></i>
+                    <span>أحواض المواد الموجودة في المخزن (<span id="topWarehouseSiteLabel">-</span>)</span>
+                </div>
+                <div class="top-warehouse-actions">
+                    <button type="button" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.8rem;" onclick="openPositionModal('expense')">
+                        <i class="fa-solid fa-minus-circle"></i> مصروفات نهاية اليوم
+                    </button>
+                    <button type="button" class="btn btn-warning" style="padding: 6px 12px; font-size: 0.8rem;" onclick="openStockAdjustModal()">
+                        <i class="fa-solid fa-sliders"></i> ضبط الرصيد الافتتاحي
+                    </button>
+                </div>
+            </div>
+            <div class="warehouse-basins-grid" id="topWarehouseCards"></div>
+        </div>
+
         <!-- Dashboard Layout Split -->
         <div class="main-dashboard-grid">
 
@@ -862,6 +1151,12 @@
                         <i class="fa-solid fa-table-list"></i>
                         <span class="btn-title">الجدول العام</span>
                         <span class="btn-desc">عرض وتعديل وتصدير</span>
+                    </div>
+
+                    <div class="btn-action btn-position-site" onclick="openPositionModal('input')">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                        <span class="btn-title">الموقف</span>
+                        <span class="btn-desc" id="btnPositionDesc">مخازن وسجلات الموقع</span>
                     </div>
                 </div>
 
@@ -936,6 +1231,246 @@
     </footer>
 
     <!-- MODALS -->
+    <!-- Position ("الموقف") Modal (Strictly Isolated per Site) -->
+    <div id="positionModal" class="modal-overlay">
+        <div class="modal-container large">
+            <div class="modal-header">
+                <h3 id="positionModalTitle"><i class="fa-solid fa-boxes-stacked" style="color:var(--accent-gold);"></i> الموقف والمخازن</h3>
+                <button class="btn-close-modal" onclick="closeModal('positionModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <!-- Top Navigation Tabs inside Position -->
+                <div class="pos-main-tabs">
+                    <button type="button" id="posTabInputBtn" class="pos-tab-btn active" onclick="switchPositionTab('input')">
+                        <i class="fa-solid fa-pen-to-square"></i> إدخال المعلومات (وارد)
+                    </button>
+                    <button type="button" id="posTabExpenseBtn" class="pos-tab-btn expense-tab" onclick="switchPositionTab('expense')">
+                        <i class="fa-solid fa-file-invoice-dollar"></i> مصروفات نهاية اليوم
+                    </button>
+                    <button type="button" id="posTabLogsBtn" class="pos-tab-btn" onclick="switchPositionTab('logs')">
+                        <i class="fa-solid fa-file-lines"></i> السجلات (المخازن الخمسة)
+                    </button>
+                </div>
+
+                <!-- Tab 1: إدخال المعلومات (وارد) -->
+                <div id="posInputSection">
+                    <form id="positionEntryForm" onsubmit="savePositionEntry(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>المادة / الحوض</label>
+                                <select id="posMaterial" class="form-control" required onchange="syncTruckWithRecords()">
+                                    <option value="رمل">حوض الرمل (رمل)</option>
+                                    <option value="حصو">حوض الحصو (حصو)</option>
+                                    <option value="سمنت">حوض السمنت (سمنت)</option>
+                                    <option value="مادة مضافة">حوض المادة المضافة (مادة مضافة)</option>
+                                    <option value="غاز">حوض الغاز (غاز)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>رقم السيارة (مزامنة مع جدول الذرعات)</label>
+                                <input type="text" id="posTruckNumber" class="form-control" list="siteTruckNumbersList" placeholder="أدخل أو اختر رقم السيارة..." inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, ''); syncTruckWithRecords();" required>
+                                <datalist id="siteTruckNumbersList"></datalist>
+                            </div>
+
+                            <div class="form-group">
+                                <label>اسم السائق</label>
+                                <input type="text" id="posDriverName" class="form-control" placeholder="يُملأ تلقائياً أو يُكتب يدوياً" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>الكمية المكتوبة / الموجود (الذي يُطرح من ذرعة السيارة)</label>
+                                <input type="number" step="0.01" min="0.01" id="posQuantity" class="form-control" placeholder="0.00" oninput="syncTruckWithRecords()" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>التاريخ والوقت</label>
+                                <input type="datetime-local" id="posDateTime" class="form-control" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>ملاحظات</label>
+                                <input type="text" id="posNotes" class="form-control" placeholder="تفاصيل إضافية...">
+                            </div>
+                        </div>
+
+                        <!-- مزامنة رقم السيارة مع قاعدة بيانات الجدول السابق وحساب النقص والصافي الموجود حالياً -->
+                        <div class="sync-info-box">
+                            <div class="sync-stat-item">
+                                <div class="sync-stat-label">إجمالي ذرعة السيارة الفعلية</div>
+                                <div class="sync-stat-value" id="posActualVolumeDisplay">غير مرتبط بسجل</div>
+                            </div>
+                            <div class="sync-stat-item">
+                                <div class="sync-stat-label">النقص في السيارة (الذرعة − المكتوب)</div>
+                                <div class="sync-stat-value" id="posDeficitDisplay">0.00</div>
+                            </div>
+                            <div class="sync-stat-item">
+                                <div class="sync-stat-label">الصافي الموجود حالياً (في الحوض)</div>
+                                <div class="sync-stat-value ok" id="posCurrentStockDisplay">0.00</div>
+                            </div>
+                        </div>
+
+                        <div id="posFormAlert" class="validation-alert">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span id="posFormAlertText"></span>
+                        </div>
+
+                        <div class="modal-footer" style="padding-right:0; padding-left:0; margin-top:18px;">
+                            <button type="submit" class="btn btn-success"><i class="fa-solid fa-check-circle"></i> حفظ وترحيل إلى الموقف</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tab 2: مصروفات نهاية اليوم -->
+                <div id="posExpenseSection" style="display:none;">
+                    <form id="positionExpenseForm" onsubmit="saveDailyExpense(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>المادة / الحوض المصروف منه</label>
+                                <select id="expMaterial" class="form-control" required onchange="updateExpensePreview()">
+                                    <option value="رمل">حوض الرمل (رمل)</option>
+                                    <option value="حصو">حوض الحصو (حصو)</option>
+                                    <option value="سمنت">حوض السمنت (سمنت)</option>
+                                    <option value="مادة مضافة">حوض المادة المضافة (مادة مضافة)</option>
+                                    <option value="غاز">حوض الغاز (غاز)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>رقم / كمية المصروف في نهاية اليوم</label>
+                                <input type="number" step="0.01" min="0.01" id="expQuantity" class="form-control" placeholder="0.00" oninput="updateExpensePreview()" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>تاريخ ووقت الجرد / المصروف</label>
+                                <input type="datetime-local" id="expDateTime" class="form-control" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>ملاحظات (سبب الصرف / التشغيل)</label>
+                                <input type="text" id="expNotes" class="form-control" placeholder="مثال: مصروف إنتاج الخرسانة اليومي...">
+                            </div>
+                        </div>
+
+                        <div class="sync-info-box">
+                            <div class="sync-stat-item">
+                                <div class="sync-stat-label">الموجود في الحوض قبل الخصم</div>
+                                <div class="sync-stat-value" id="expBeforeStockDisplay">0.00</div>
+                            </div>
+                            <div class="sync-stat-item">
+                                <div class="sync-stat-label">كمية المصروف اليومي</div>
+                                <div class="sync-stat-value deficit" id="expAmountPreviewDisplay">0.00</div>
+                            </div>
+                            <div class="sync-stat-item">
+                                <div class="sync-stat-label">الصافي الموجود حالياً في الحوض</div>
+                                <div class="sync-stat-value ok" id="expAfterStockDisplay">0.00</div>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer" style="padding-right:0; padding-left:0; margin-top:18px;">
+                            <button type="submit" class="btn btn-danger"><i class="fa-solid fa-minus-circle"></i> خصم المصروف وتحديث الحوض</button>
+                        </div>
+                    </form>
+
+                    <div class="section-header" style="margin-top:20px; margin-bottom:12px;">
+                        <h3><i class="fa-solid fa-receipt" style="color:#f87171;"></i> سجل مصروفات نهاية اليوم (<span id="expLogSiteLabel">-</span>)</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>التاريخ والوقت</th>
+                                    <th>المادة / الحوض</th>
+                                    <th>كمية المصروف</th>
+                                    <th>ملاحظات</th>
+                                    <th>حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="posExpenseLogBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 3: السجلات -->
+                <div id="posLogsSection" style="display:none;">
+                    <div class="pos-sub-logs-bar">
+                        <button type="button" class="pos-log-pill active" data-mat="رمل" onclick="selectMaterialLog('رمل', this)">سجل الرمل</button>
+                        <button type="button" class="pos-log-pill" data-mat="حصو" onclick="selectMaterialLog('حصو', this)">سجل الحصو</button>
+                        <button type="button" class="pos-log-pill" data-mat="سمنت" onclick="selectMaterialLog('سمنت', this)">سجل السمنت</button>
+                        <button type="button" class="pos-log-pill" data-mat="غاز" onclick="selectMaterialLog('غاز', this)">سجل الغاز</button>
+                        <button type="button" class="pos-log-pill" data-mat="مادة مضافة" onclick="selectMaterialLog('مادة مضافة', this)">سجل المادة المضافة</button>
+                    </div>
+
+                    <div class="section-header" style="margin-bottom:12px;">
+                        <h3 id="activeMaterialLogTitle"><i class="fa-solid fa-clipboard-list"></i> سجل الرمل</h3>
+                        <span style="font-size:0.85rem; color:var(--text-secondary);">عدد القيود: <strong id="posLogCount" style="color:#fff;">0</strong></span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>التاريخ والوقت</th>
+                                    <th>المادة</th>
+                                    <th>رقم السيارة</th>
+                                    <th>اسم السائق</th>
+                                    <th>الكمية المكتوبة</th>
+                                    <th>ذرعة السيارة</th>
+                                    <th>النقص في السيارة</th>
+                                    <th>الصافي الموجود</th>
+                                    <th>ملاحظات</th>
+                                    <th>حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="posMaterialLogBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Adjustment Modal ("ضبط الرصيد الافتتاحي") -->
+    <div id="stockAdjustModal" class="modal-overlay">
+        <div class="modal-container small">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-sliders" style="color:var(--accent-gold);"></i> ضبط رصيد الأحواض (<span id="stockAdjustSiteLabel">-</span>)</h3>
+                <button class="btn-close-modal" onclick="closeModal('stockAdjustModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="stockAdjustForm" onsubmit="saveStockAdjustment(event)">
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label>اختر الحوض / المادة</label>
+                        <select id="adjMaterialSelect" class="form-control" onchange="loadStockAdjustmentValue()">
+                            <option value="رمل">حوض الرمل (رمل)</option>
+                            <option value="حصو">حوض الحصو (حصو)</option>
+                            <option value="سمنت">حوض السمنت (سمنت)</option>
+                            <option value="مادة مضافة">حوض المادة المضافة (مادة مضافة)</option>
+                            <option value="غاز">حوض الغاز (غاز)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label>طريقة التحديث</label>
+                        <select id="adjModeSelect" class="form-control" onchange="loadStockAdjustmentValue()">
+                            <option value="set">تعيين الرصيد الفعلي الموجود في الحوض الآن (=)</option>
+                            <option value="add">إضافة رصيد افتتاحي إضافي (+)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:16px;">
+                        <label>الكمية</label>
+                        <input type="number" step="0.01" min="0" id="adjQuantityInput" class="form-control" placeholder="0.00" required>
+                    </div>
+                    <div class="modal-footer" style="padding-right:0; padding-left:0;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('stockAdjustModal')">إلغاء</button>
+                        <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> حفظ الرصيد</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Add/Edit Entry Modal -->
     <div id="entryFormModal" class="modal-overlay">
         <div class="modal-container">
@@ -1065,7 +1600,6 @@
                         </div>
                     </div>
 
-                    <!-- رسالة التنبيه عند عدم إدخال القياسات المطلوبة -->
                     <div id="dimValidationAlert" class="validation-alert">
                         <i class="fa-solid fa-circle-exclamation"></i>
                         <span id="dimValidationText">يرجى إدخال قيمة واحدة على الأقل في الطول، والعرض، والارتفاع!</span>
@@ -1134,7 +1668,6 @@
                     </div>
                 </div>
 
-                <!-- Camera Stream & Scan Preview Window -->
                 <div id="cameraScannerCard" class="camera-scanner-card">
                     <p style="font-size: 0.85rem; color: var(--accent-cyan); margin-bottom: 8px;">
                         وجه الكاميرا نحو رقم السيارة واضغط على زر المسح
@@ -1321,12 +1854,561 @@
         const db = getDatabase(app);
         const recordsRef = ref(db, 'records');
 
+        const MATERIALS_META = [
+            { name: 'رمل', cls: 'sand', icon: 'fa-mound' },
+            { name: 'حصو', cls: 'gravel', icon: 'fa-cubes-stacked' },
+            { name: 'سمنت', cls: 'cement', icon: 'fa-industry' },
+            { name: 'مادة مضافة', cls: 'additive', icon: 'fa-flask' },
+            { name: 'غاز', cls: 'fuel', icon: 'fa-gas-pump' }
+        ];
+
         let records = [];
         let activeUserSite = '';
         let mediaStream = null;
-        let returnToTableAfterEdit = false; // لتتبع العودة للجدول العام بعد التعديل
+        let returnToTableAfterEdit = false;
+        let activeSelectedMaterialLog = 'رمل';
+
+        let sitePositionState = {
+            'الموقع الشمالي': {
+                baseStock: { 'رمل': 0, 'حصو': 0, 'سمنت': 0, 'مادة مضافة': 0, 'غاز': 0 },
+                entries: [],
+                expenses: []
+            },
+            'الموقع الجنوبي': {
+                baseStock: { 'رمل': 0, 'حصو': 0, 'سمنت': 0, 'مادة مضافة': 0, 'غاز': 0 },
+                entries: [],
+                expenses: []
+            }
+        };
 
         const STORAGE_KEY = 'mould_factory_records_db';
+        const POS_STORAGE_PREFIX = 'mould_factory_position_v2_';
+
+        function getSiteKey(siteName) {
+            return siteName === 'الموقع الجنوبي' ? 'south' : 'north';
+        }
+
+        function getSitePositionRef(siteName) {
+            return ref(db, `positions/${getSiteKey(siteName)}`);
+        }
+
+        function saveSitePositionLocal(siteName) {
+            const key = POS_STORAGE_PREFIX + getSiteKey(siteName);
+            localStorage.setItem(key, JSON.stringify(sitePositionState[siteName]));
+        }
+
+        function loadSitePositionLocal(siteName) {
+            const key = POS_STORAGE_PREFIX + getSiteKey(siteName);
+            const raw = localStorage.getItem(key);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    sitePositionState[siteName] = {
+                        baseStock: Object.assign({ 'رمل': 0, 'حصو': 0, 'سمنت': 0, 'مادة مضافة': 0, 'غاز': 0 }, parsed.baseStock || {}),
+                        entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+                        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+                    };
+                } catch (e) {}
+            }
+        }
+
+        function bindPositionFirebaseListeners() {
+            ['الموقع الشمالي', 'الموقع الجنوبي'].forEach(siteName => {
+                loadSitePositionLocal(siteName);
+                onValue(getSitePositionRef(siteName), (snapshot) => {
+                    const val = snapshot.val();
+                    if (val) {
+                        const entriesArr = val.entries
+                            ? Object.keys(val.entries).map(k => ({ id: k, ...val.entries[k] }))
+                            : sitePositionState[siteName].entries;
+                        entriesArr.sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime));
+
+                        const expensesArr = val.expenses
+                            ? Object.keys(val.expenses).map(k => ({ id: k, ...val.expenses[k] }))
+                            : sitePositionState[siteName].expenses;
+                        expensesArr.sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime));
+
+                        sitePositionState[siteName] = {
+                            baseStock: Object.assign({ 'رمل': 0, 'حصو': 0, 'سمنت': 0, 'مادة مضافة': 0, 'غاز': 0 }, val.baseStock || {}),
+                            entries: entriesArr,
+                            expenses: expensesArr
+                        };
+                        saveSitePositionLocal(siteName);
+                        if (activeUserSite === siteName) {
+                            renderWarehouseAndPosition();
+                        }
+                    }
+                }, () => {
+                    if (activeUserSite === siteName) {
+                        renderWarehouseAndPosition();
+                    }
+                });
+            });
+        }
+
+        bindPositionFirebaseListeners();
+
+        function getBasinBreakdown(siteName, material) {
+            if (!siteName) return { base: 0, incoming: 0, spent: 0, remaining: 0, totalCapacity: 0 };
+            const st = sitePositionState[siteName];
+            const base = Number(st.baseStock[material] || 0);
+            const incoming = st.entries
+                .filter(e => e.material === material)
+                .reduce((sum, e) => sum + (Number(e.quantity) || 0), 0);
+            const spent = st.expenses
+                .filter(ex => ex.material === material)
+                .reduce((sum, ex) => sum + (Number(ex.quantity) || 0), 0);
+
+            const totalCapacity = base + incoming;
+            const remaining = totalCapacity - spent;
+            return { base, incoming, spent, remaining, totalCapacity };
+        }
+
+        function renderWarehouseAndPosition() {
+            if (!activeUserSite) return;
+            document.getElementById('topWarehouseSiteLabel').innerText = activeUserSite;
+            document.getElementById('btnPositionDesc').innerText = `مخازن وسجلات ${activeUserSite}`;
+            document.getElementById('expLogSiteLabel').innerText = activeUserSite;
+
+            const cardsContainer = document.getElementById('topWarehouseCards');
+            cardsContainer.innerHTML = '';
+
+            MATERIALS_META.forEach(matObj => {
+                const stats = getBasinBreakdown(activeUserSite, matObj.name);
+                const lowClass = stats.remaining <= 0 ? 'low-stock' : '';
+
+                let fillPercent = 0;
+                if (stats.totalCapacity > 0 && stats.remaining > 0) {
+                    fillPercent = Math.min(100, Math.max(8, Math.round((stats.remaining / stats.totalCapacity) * 100)));
+                } else if (stats.remaining > 0) {
+                    fillPercent = 65;
+                }
+
+                cardsContainer.innerHTML += `
+                    <div class="basin-card">
+                        <div class="basin-title">
+                            <i class="fa-solid ${matObj.icon}" style="color:var(--accent-gold);"></i>
+                            <span>حوض ${matObj.name}</span>
+                        </div>
+                        <div class="basin-tank">
+                            <div class="basin-fill ${matObj.cls}" style="height: ${fillPercent}%;"></div>
+                            <span class="basin-percent-badge">${fillPercent}%</span>
+                        </div>
+                        <div class="basin-number-box">
+                            <div class="basin-main-num ${lowClass}">${stats.remaining.toFixed(2)}</div>
+                            <div class="basin-sub-stats">
+                                <span title="الوارد">وارد: ${stats.incoming.toFixed(1)}</span>
+                                <span title="المصروف" style="color:#fca5a5;">صرف: ${stats.spent.toFixed(1)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            populateTruckDatalist();
+            syncTruckWithRecords();
+            updateExpensePreview();
+            renderMaterialLogTable();
+            renderExpenseLogTable();
+        }
+
+        window.openStockAdjustModal = function() {
+            if (!activeUserSite) return;
+            document.getElementById('stockAdjustSiteLabel').innerText = activeUserSite;
+            loadStockAdjustmentValue();
+            openModal('stockAdjustModal');
+        };
+
+        window.loadStockAdjustmentValue = function() {
+            const mat = document.getElementById('adjMaterialSelect').value;
+            const mode = document.getElementById('adjModeSelect').value;
+            const stats = getBasinBreakdown(activeUserSite, mat);
+            document.getElementById('adjQuantityInput').value = mode === 'set' ? stats.remaining.toFixed(2) : '';
+        };
+
+        window.saveStockAdjustment = function(e) {
+            e.preventDefault();
+            if (!activeUserSite) return;
+            const mat = document.getElementById('adjMaterialSelect').value;
+            const mode = document.getElementById('adjModeSelect').value;
+            const qty = parseFloat(document.getElementById('adjQuantityInput').value);
+
+            if (isNaN(qty) || qty < 0) return;
+
+            const st = sitePositionState[activeUserSite];
+            const stats = getBasinBreakdown(activeUserSite, mat);
+
+            if (mode === 'add') {
+                st.baseStock[mat] = Number((st.baseStock[mat] || 0) + qty);
+            } else {
+                st.baseStock[mat] = Number((qty + stats.spent - stats.incoming).toFixed(2));
+            }
+
+            saveSitePositionLocal(activeUserSite);
+            renderWarehouseAndPosition();
+            closeModal('stockAdjustModal');
+
+            set(ref(db, `positions/${getSiteKey(activeUserSite)}/baseStock/${mat}`), st.baseStock[mat])
+                .catch(err => console.log("Firebase stock sync fallback:", err));
+        };
+
+        window.openPositionModal = function(initialTab = 'input') {
+            if (!activeUserSite) return;
+            document.getElementById('positionModalTitle').innerHTML =
+                `<i class="fa-solid fa-boxes-stacked" style="color:var(--accent-gold);"></i> الموقف — ${activeUserSite}`;
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            const isoNow = now.toISOString().slice(0, 16);
+            if (!document.getElementById('posDateTime').value) {
+                document.getElementById('posDateTime').value = isoNow;
+            }
+            if (!document.getElementById('expDateTime').value) {
+                document.getElementById('expDateTime').value = isoNow;
+            }
+            populateTruckDatalist();
+            syncTruckWithRecords();
+            updateExpensePreview();
+            renderMaterialLogTable();
+            renderExpenseLogTable();
+            switchPositionTab(initialTab);
+            openModal('positionModal');
+        };
+
+        window.switchPositionTab = function(tabName) {
+            const inputBtn = document.getElementById('posTabInputBtn');
+            const expenseBtn = document.getElementById('posTabExpenseBtn');
+            const logsBtn = document.getElementById('posTabLogsBtn');
+
+            const inputSec = document.getElementById('posInputSection');
+            const expenseSec = document.getElementById('posExpenseSection');
+            const logsSec = document.getElementById('posLogsSection');
+
+            inputBtn.classList.remove('active');
+            expenseBtn.classList.remove('active');
+            logsBtn.classList.remove('active');
+
+            inputSec.style.display = 'none';
+            expenseSec.style.display = 'none';
+            logsSec.style.display = 'none';
+
+            if (tabName === 'input') {
+                inputBtn.classList.add('active');
+                inputSec.style.display = 'block';
+                syncTruckWithRecords();
+            } else if (tabName === 'expense') {
+                expenseBtn.classList.add('active');
+                expenseSec.style.display = 'block';
+                updateExpensePreview();
+                renderExpenseLogTable();
+            } else {
+                logsBtn.classList.add('active');
+                logsSec.style.display = 'block';
+                renderMaterialLogTable();
+            }
+        };
+
+        window.selectMaterialLog = function(materialName, btnEl) {
+            activeSelectedMaterialLog = materialName;
+            document.querySelectorAll('.pos-log-pill').forEach(p => p.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            document.getElementById('activeMaterialLogTitle').innerHTML =
+                `<i class="fa-solid fa-clipboard-list"></i> سجل ${materialName} (${activeUserSite})`;
+            renderMaterialLogTable();
+        };
+
+        function populateTruckDatalist() {
+            const datalist = document.getElementById('siteTruckNumbersList');
+            if (!datalist || !activeUserSite) return;
+            const siteRecords = records.filter(r => r.site === activeUserSite && r.truckNumber);
+            const uniqueTrucks = [...new Set(siteRecords.map(r => r.truckNumber.toString().trim()))];
+            datalist.innerHTML = uniqueTrucks.map(num => `<option value="${num}">`).join('');
+        }
+
+        // إجمالي ذرعة السيارة ناقص الكمية المكتوبة يعطي النقص في السيارة والصافي الموجود حالياً
+        window.syncTruckWithRecords = function() {
+            if (!activeUserSite) return;
+            const truckInput = (document.getElementById('posTruckNumber').value || '').trim();
+            const mat = document.getElementById('posMaterial').value;
+            const qty = parseFloat(document.getElementById('posQuantity').value) || 0;
+
+            const actualEl = document.getElementById('posActualVolumeDisplay');
+            const deficitEl = document.getElementById('posDeficitDisplay');
+            const stockEl = document.getElementById('posCurrentStockDisplay');
+            const driverInput = document.getElementById('posDriverName');
+
+            const stats = getBasinBreakdown(activeUserSite, mat);
+            const netBasinAfterEntry = stats.remaining + qty;
+            stockEl.innerText = `${netBasinAfterEntry.toFixed(2)} (الحالي: ${stats.remaining.toFixed(2)})`;
+            stockEl.className = netBasinAfterEntry >= 0 ? 'sync-stat-value ok' : 'sync-stat-value deficit';
+
+            const matchedRecord = truckInput
+                ? records.find(r => r.site === activeUserSite && String(r.truckNumber).trim() === truckInput)
+                : null;
+
+            if (matchedRecord) {
+                const actualVol = Number(matchedRecord.totalVolume || 0);
+                actualEl.innerText = `${actualVol.toFixed(2)} م³`;
+                actualEl.className = 'sync-stat-value ok';
+
+                if (!driverInput.value.trim() && matchedRecord.driverName) {
+                    driverInput.value = matchedRecord.driverName;
+                }
+
+                // المعادلة المطلوبة: إجمالي سيارة الذرعة ناقص المكتوب = النقص في السيارة
+                const truckShortfall = Number((actualVol - qty).toFixed(2));
+                if (truckShortfall > 0) {
+                    deficitEl.innerText = `نقص ${truckShortfall.toFixed(2)} م³ (صافي: ${qty.toFixed(2)})`;
+                    deficitEl.className = 'sync-stat-value deficit';
+                } else if (truckShortfall < 0) {
+                    deficitEl.innerText = `زيادة ${Math.abs(truckShortfall).toFixed(2)} م³ (صافي: ${qty.toFixed(2)})`;
+                    deficitEl.className = 'sync-stat-value';
+                } else {
+                    deficitEl.innerText = `مطابق 0.00 (صافي: ${qty.toFixed(2)})`;
+                    deficitEl.className = 'sync-stat-value ok';
+                }
+            } else {
+                actualEl.innerText = truckInput ? 'غير موجود في سجل الموقع' : 'أدخل رقم السيارة';
+                actualEl.className = 'sync-stat-value';
+                deficitEl.innerText = '-';
+                deficitEl.className = 'sync-stat-value';
+            }
+        };
+
+        window.savePositionEntry = function(e) {
+            e.preventDefault();
+            if (!activeUserSite) return;
+
+            const mat = document.getElementById('posMaterial').value;
+            const truckNumber = (document.getElementById('posTruckNumber').value || '').replace(/[^0-9]/g, '').trim();
+            const driverName = (document.getElementById('posDriverName').value || '').trim();
+            const quantity = parseFloat(document.getElementById('posQuantity').value) || 0;
+            const dateTime = document.getElementById('posDateTime').value;
+            const notes = (document.getElementById('posNotes').value || '').trim();
+            const alertBox = document.getElementById('posFormAlert');
+            const alertText = document.getElementById('posFormAlertText');
+
+            if (!truckNumber || !driverName || quantity <= 0) {
+                alertText.innerText = 'يرجى إدخال رقم السيارة، اسم السائق، وكمية صحيحة أكبر من صفر.';
+                alertBox.style.display = 'flex';
+                return;
+            }
+            alertBox.style.display = 'none';
+
+            const matchedRecord = records.find(r => r.site === activeUserSite && String(r.truckNumber).trim() === truckNumber);
+            const actualVolume = matchedRecord ? Number(matchedRecord.totalVolume || 0) : null;
+            const deficit = actualVolume !== null ? Number((actualVolume - quantity).toFixed(2)) : null;
+
+            const prevStats = getBasinBreakdown(activeUserSite, mat);
+            const netCurrentAfterSave = Number((prevStats.remaining + quantity).toFixed(2));
+
+            const entryId = 'pos_' + Date.now();
+            const entryData = {
+                site: activeUserSite,
+                material: mat,
+                truckNumber,
+                driverName,
+                quantity,
+                actualVolume,
+                deficit,
+                netCurrent: netCurrentAfterSave,
+                dateTime,
+                notes
+            };
+
+            sitePositionState[activeUserSite].entries.unshift({ id: entryId, ...entryData });
+            sitePositionState[activeUserSite].entries.sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime));
+
+            saveSitePositionLocal(activeUserSite);
+            renderWarehouseAndPosition();
+
+            document.getElementById('posTruckNumber').value = '';
+            document.getElementById('posDriverName').value = '';
+            document.getElementById('posQuantity').value = '';
+            document.getElementById('posNotes').value = '';
+            syncTruckWithRecords();
+
+            const newPosRef = push(ref(db, `positions/${getSiteKey(activeUserSite)}/entries`));
+            set(newPosRef, entryData).catch(err => console.log("Firebase position sync fallback:", err));
+
+            activeSelectedMaterialLog = mat;
+            document.querySelectorAll('.pos-log-pill').forEach(p => {
+                p.classList.toggle('active', p.getAttribute('data-mat') === mat);
+            });
+            document.getElementById('activeMaterialLogTitle').innerHTML =
+                `<i class="fa-solid fa-clipboard-list"></i> سجل ${mat} (${activeUserSite})`;
+            switchPositionTab('logs');
+        };
+
+        window.updateExpensePreview = function() {
+            if (!activeUserSite) return;
+            const mat = document.getElementById('expMaterial').value;
+            const expQty = parseFloat(document.getElementById('expQuantity').value) || 0;
+            const stats = getBasinBreakdown(activeUserSite, mat);
+            const afterStock = stats.remaining - expQty;
+
+            document.getElementById('expBeforeStockDisplay').innerText = stats.remaining.toFixed(2);
+            document.getElementById('expAmountPreviewDisplay').innerText = expQty.toFixed(2);
+            const afterEl = document.getElementById('expAfterStockDisplay');
+            afterEl.innerText = afterStock.toFixed(2);
+            afterEl.className = afterStock >= 0 ? 'sync-stat-value ok' : 'sync-stat-value deficit';
+        };
+
+        window.saveDailyExpense = function(e) {
+            e.preventDefault();
+            if (!activeUserSite) return;
+
+            const mat = document.getElementById('expMaterial').value;
+            const quantity = parseFloat(document.getElementById('expQuantity').value) || 0;
+            const dateTime = document.getElementById('expDateTime').value;
+            const notes = (document.getElementById('expNotes').value || '').trim();
+
+            if (quantity <= 0) return;
+
+            const expId = 'exp_' + Date.now();
+            const expData = {
+                site: activeUserSite,
+                material: mat,
+                quantity,
+                dateTime,
+                notes
+            };
+
+            sitePositionState[activeUserSite].expenses.unshift({ id: expId, ...expData });
+            sitePositionState[activeUserSite].expenses.sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime));
+
+            saveSitePositionLocal(activeUserSite);
+            renderWarehouseAndPosition();
+
+            document.getElementById('expQuantity').value = '';
+            document.getElementById('expNotes').value = '';
+            updateExpensePreview();
+
+            const newExpRef = push(ref(db, `positions/${getSiteKey(activeUserSite)}/expenses`));
+            set(newExpRef, expData).catch(err => console.log("Firebase expense sync fallback:", err));
+        };
+
+        function renderExpenseLogTable() {
+            const tbody = document.getElementById('posExpenseLogBody');
+            if (!tbody || !activeUserSite) return;
+
+            const expenses = sitePositionState[activeUserSite].expenses.filter(
+                ex => ex.site === activeUserSite
+            );
+
+            tbody.innerHTML = '';
+            if (expenses.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty-state"><i class="fa-solid fa-folder-open"></i><br>لا توجد مصروفات مسجلة في ${activeUserSite}</td></tr>`;
+                return;
+            }
+
+            expenses.forEach((item, idx) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${formatDate(item.dateTime)}</td>
+                        <td><strong>حوض ${item.material}</strong></td>
+                        <td style="font-weight:800; color:#f87171;">- ${Number(item.quantity).toFixed(2)}</td>
+                        <td>${item.notes || '-'}</td>
+                        <td>
+                            <button type="button" class="action-icon-btn delete" onclick="deleteDailyExpense('${item.id}')" title="حذف المصروف">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        window.deleteDailyExpense = function(expId) {
+            if (!activeUserSite) return;
+            if (!confirm('هل أنت متأكد من حذف هذا المصروف وإعادة الكمية إلى الحوض؟')) return;
+
+            sitePositionState[activeUserSite].expenses = sitePositionState[activeUserSite].expenses.filter(
+                ex => ex.id !== expId
+            );
+            saveSitePositionLocal(activeUserSite);
+            renderWarehouseAndPosition();
+
+            remove(ref(db, `positions/${getSiteKey(activeUserSite)}/expenses/${expId}`))
+                .catch(err => console.log("Firebase delete expense fallback:", err));
+        };
+
+        function renderMaterialLogTable() {
+            const tbody = document.getElementById('posMaterialLogBody');
+            if (!tbody || !activeUserSite) return;
+
+            const entries = sitePositionState[activeUserSite].entries.filter(
+                e => e.site === activeUserSite && e.material === activeSelectedMaterialLog
+            );
+
+            document.getElementById('posLogCount').innerText = entries.length;
+            tbody.innerHTML = '';
+
+            if (entries.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="11" class="empty-state"><i class="fa-solid fa-folder-open"></i><br>لا توجد قيود مسجلة في سجل ${activeSelectedMaterialLog} لـ ${activeUserSite}</td></tr>`;
+                return;
+            }
+
+            const currentBasinRemaining = getBasinBreakdown(activeUserSite, activeSelectedMaterialLog).remaining;
+
+            entries.forEach((item, idx) => {
+                const actualText = (item.actualVolume !== null && item.actualVolume !== undefined)
+                    ? `${Number(item.actualVolume).toFixed(2)} م³`
+                    : 'غير مسجل';
+                let deficitText = '-';
+                let deficitStyle = 'color:var(--text-muted);';
+                if (item.deficit !== null && item.deficit !== undefined) {
+                    if (Number(item.deficit) > 0) {
+                        deficitText = `نقص ${Number(item.deficit).toFixed(2)}`;
+                        deficitStyle = 'color:#f87171; font-weight:800;';
+                    } else if (Number(item.deficit) < 0) {
+                        deficitText = `زيادة ${Math.abs(Number(item.deficit)).toFixed(2)}`;
+                        deficitStyle = 'color:#fbbf24; font-weight:800;';
+                    } else {
+                        deficitText = 'مطابق (0.00)';
+                        deficitStyle = 'color:#34d399; font-weight:800;';
+                    }
+                }
+
+                const netDisplayVal = (item.netCurrent !== undefined && item.netCurrent !== null)
+                    ? Number(item.netCurrent).toFixed(2)
+                    : currentBasinRemaining.toFixed(2);
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${formatDate(item.dateTime)}</td>
+                        <td>${item.material}</td>
+                        <td><strong>${item.truckNumber}</strong></td>
+                        <td>${item.driverName}</td>
+                        <td style="font-weight:800; color:var(--accent-cyan);">${Number(item.quantity).toFixed(2)}</td>
+                        <td>${actualText}</td>
+                        <td style="${deficitStyle}">${deficitText}</td>
+                        <td style="font-weight:800; color:#34d399;">${netDisplayVal}</td>
+                        <td>${item.notes || '-'}</td>
+                        <td>
+                            <button type="button" class="action-icon-btn delete" onclick="deletePositionEntry('${item.id}')" title="حذف">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        window.deletePositionEntry = function(entryId) {
+            if (!activeUserSite) return;
+            if (!confirm('هل أنت متأكد من حذف هذا القيد من الموقف؟')) return;
+
+            sitePositionState[activeUserSite].entries = sitePositionState[activeUserSite].entries.filter(
+                e => e.id !== entryId
+            );
+            saveSitePositionLocal(activeUserSite);
+            renderWarehouseAndPosition();
+
+            remove(ref(db, `positions/${getSiteKey(activeUserSite)}/entries/${entryId}`))
+                .catch(err => console.log("Firebase delete position fallback:", err));
+        };
 
         window.loginSystem = function() {
             const pass = document.getElementById('mainPassInput').value.trim();
@@ -1368,6 +2450,8 @@
                 btnSouth.style.display = 'flex';
                 siteBadge.innerText = 'لوحة تحكم: الموقع الجنوبي';
             }
+
+            renderWarehouseAndPosition();
         }
 
         onValue(recordsRef, (snapshot) => {
@@ -1589,7 +2673,6 @@
             renderAll();
             closeModal('entryFormModal');
 
-            // العودة للجدول العام تلقائياً بعد حفظ التعديل إذا تم فتحه من الجدول العام
             if (returnToTableAfterEdit) {
                 returnToTableAfterEdit = false;
                 openModal('allDataTableModal');
@@ -1607,7 +2690,6 @@
             const item = records.find(r => r.id === id);
             if (!item) return;
 
-            // التحقق مما إذا كانت نافذة الجدول العام مفتوحة لإغلاقها فوراً وإظهار واجهة التعديل مباشرة
             const tableModal = document.getElementById('allDataTableModal');
             if (tableModal.classList.contains('active')) {
                 returnToTableAfterEdit = true;
@@ -1616,7 +2698,6 @@
                 returnToTableAfterEdit = false;
             }
 
-            // إغلاق نافذة البحث أيضاً إن كانت مفتوحة
             closeModal('searchModal');
 
             document.getElementById('editRecordId').value = item.id;
@@ -1772,6 +2853,7 @@
             renderStats();
             renderRecentTable();
             renderAllDataTable();
+            renderWarehouseAndPosition();
         }
 
         function renderStats() {
