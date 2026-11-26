@@ -414,7 +414,8 @@
         .badge-north { background: rgba(37, 99, 235, 0.2); color: #93c5fd; border: 1px solid rgba(37, 99, 235, 0.4); }
         .badge-south { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
 
-        .action-icon-btn { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; padding: 6px; }
+        .action-icon-btn { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; padding: 6px; font-size: 1rem; transition: transform 0.15s, color 0.15s; }
+        .action-icon-btn:hover { transform: scale(1.15); }
         .action-icon-btn.edit:hover { color: #60a5fa; }
         .action-icon-btn.delete:hover { color: #f87171; }
         .action-icon-btn.print:hover { color: #38bdf8; }
@@ -437,6 +438,11 @@
             padding: 15px;
         }
 
+        /* ضمان ظهور نافذة الإضافة والتعديل دائماً فوق نافذة الجدول العام والبحث */
+        #entryFormModal {
+            z-index: 1100;
+        }
+
         .modal-overlay.active { opacity: 1; visibility: visible; }
 
         .modal-container {
@@ -445,13 +451,13 @@
             border: 1px solid var(--border-color);
             border-radius: 16px;
             width: 100%;
-            max-width: 650px;
-            max-height: 90vh;
+            max-width: 780px;
+            max-height: 92vh;
             overflow-y: auto;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
         }
 
-        .modal-container.large { max-width: 1100px; }
+        .modal-container.large { max-width: 1150px; }
         .modal-container.small { max-width: 420px; }
 
         .modal-header {
@@ -486,6 +492,97 @@
             color: var(--text-primary);
             font-size: 0.95rem;
             outline: none;
+            width: 100%;
+        }
+        .form-control:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        /* Multi-Dimension Group Styling */
+        .dim-group-box {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-top: 12px;
+        }
+
+        .dim-group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .dim-group-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dim-group-title span.req-hint {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+            background: rgba(251, 191, 36, 0.12);
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .dim-avg-badge {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.12);
+            padding: 3px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .dim-inputs-row-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .dim-inputs-row-5 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .dim-inputs-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 650px) {
+            .dim-inputs-row-4, .dim-inputs-row-5 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .dim-inputs-row-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .mini-field label {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            display: block;
+            text-align: center;
+        }
+
+        .mini-field input {
+            text-align: center;
+            padding: 8px 6px;
+            font-weight: 700;
         }
 
         .trailer-toggle-box {
@@ -532,9 +629,23 @@
             border-radius: 10px;
             padding: 14px;
             text-align: center;
-            margin-top: 10px;
+            margin-top: 15px;
         }
         .calc-result-box .val { font-size: 1.4rem; font-weight: 800; color: #60a5fa; }
+
+        .validation-alert {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-top: 12px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
 
         .modal-footer {
             padding: 16px 24px;
@@ -609,19 +720,19 @@
 
         .single-print-details td, .single-print-details th {
             border: 1px solid #333;
-            padding: 12px 15px;
-            font-size: 1.05rem;
+            padding: 10px 14px;
+            font-size: 1rem;
             text-align: right;
         }
 
         .single-print-details th {
             background-color: #f1f5f9;
             font-weight: 800;
-            width: 30%;
+            width: 32%;
         }
 
         .single-print-signatures {
-            margin-top: 60px;
+            margin-top: 50px;
             display: flex;
             justify-content: space-between;
             padding: 0 40px;
@@ -706,7 +817,7 @@
     <!-- Container -->
     <div class="container" id="mainContainer">
 
-        <!-- Title Header without Image -->
+        <!-- Title Header -->
         <div class="header-title-card">
             <div class="header-title-wrap">
                 <i class="fa-solid fa-truck-field"></i>
@@ -766,7 +877,7 @@
                                 <th>رقم السيارة</th>
                                 <th>السائق</th>
                                 <th>الموقع</th>
-                                <th>الأبعاد (م)</th>
+                                <th>معدل الأبعاد (ط×ع×ر)</th>
                                 <th>العربانة</th>
                                 <th>الكمية (م³)</th>
                             </tr>
@@ -803,7 +914,7 @@
                         <h4>الموقع الشمالي</h4>
                         <p id="statNorthCount">0</p>
                     </div>
-                    <div class="stat-icon gold"><i class="fa-solid fa-compass-north"></i></div>
+                    <div class="stat-icon gold"><i class="fa-solid fa-compass"></i></div>
                 </div>
 
                 <div class="stat-card">
@@ -830,7 +941,7 @@
         <div class="modal-container">
             <div class="modal-header">
                 <h3 id="formTitle"><i class="fa-solid fa-truck-ramp-box"></i> إضافة ذرعة سيارة جديدة</h3>
-                <button class="btn-close-modal" onclick="closeModal('entryFormModal')"><i class="fa-solid fa-xmark"></i></button>
+                <button class="btn-close-modal" onclick="cancelEntryForm()"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="modal-body">
                 <form id="recordForm" onsubmit="saveRecord(event)">
@@ -854,26 +965,110 @@
                             <label>اسم السائق</label>
                             <input type="text" id="driverName" class="form-control" placeholder="اسم السائق الثلاثي" required>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group full-width">
                             <label>نوع المادة / الحمولة</label>
                             <input type="text" id="materialType" class="form-control" placeholder="خرسانة، حصى، رمل..." required>
                         </div>
                     </div>
 
-                    <h4 style="margin-top:20px; font-size:0.95rem; color:var(--accent-cyan);"><i class="fa-solid fa-ruler-combined"></i> أبعاد صندوق السيارة الرئيسي (بالمتر)</h4>
-                    <div class="form-grid" style="margin-top:10px;">
-                        <div class="form-group">
-                            <label>الطول (م)</label>
-                            <input type="number" step="0.01" id="truckLength" class="form-control" placeholder="0.00" oninput="calculateVolumes()" required>
+                    <h4 style="margin-top:20px; font-size:0.98rem; color:var(--accent-cyan);">
+                        <i class="fa-solid fa-ruler-combined"></i> أبعاد صندوق السيارة الرئيسي (بالمتر)
+                    </h4>
+
+                    <!-- 1. الأطوال (4 نوافذ) -->
+                    <div class="dim-group-box">
+                        <div class="dim-group-header">
+                            <div class="dim-group-title">
+                                <i class="fa-solid fa-arrows-left-right" style="color:var(--accent-cyan);"></i>
+                                قياسات الطول (4 نوافذ)
+                                <span class="req-hint">طول 1 على الأقل مطلوب</span>
+                            </div>
+                            <div class="dim-avg-badge">المعدل: <span id="avgLengthDisplay">0.00</span> م</div>
                         </div>
-                        <div class="form-group">
-                            <label>العرض (م)</label>
-                            <input type="number" step="0.01" id="truckWidth" class="form-control" placeholder="0.00" oninput="calculateVolumes()" required>
+                        <div class="dim-inputs-row-4">
+                            <div class="mini-field">
+                                <label>طول 1 *</label>
+                                <input type="number" step="0.01" min="0" id="truckL1" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                            </div>
+                            <div class="mini-field">
+                                <label>طول 2</label>
+                                <input type="number" step="0.01" min="0" id="truckL2" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                            </div>
+                            <div class="mini-field">
+                                <label>طول 3</label>
+                                <input type="number" step="0.01" min="0" id="truckL3" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                            </div>
+                            <div class="mini-field">
+                                <label>طول 4</label>
+                                <input type="number" step="0.01" min="0" id="truckL4" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label>الارتفاع (م)</label>
-                            <input type="number" step="0.01" id="truckHeight" class="form-control" placeholder="0.00" oninput="calculateVolumes()" required>
+                    </div>
+
+                    <!-- 2. العروضات (5 نوافذ) -->
+                    <div class="dim-group-box">
+                        <div class="dim-group-header">
+                            <div class="dim-group-title">
+                                <i class="fa-solid fa-maximize" style="color:var(--accent-cyan);"></i>
+                                قياسات العرض (5 نوافذ)
+                                <span class="req-hint">عرض 1 على الأقل مطلوب</span>
+                            </div>
+                            <div class="dim-avg-badge">المعدل: <span id="avgWidthDisplay">0.00</span> م</div>
                         </div>
+                        <div class="dim-inputs-row-5">
+                            <div class="mini-field">
+                                <label>عرض 1 *</label>
+                                <input type="number" step="0.01" min="0" id="truckW1" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                            </div>
+                            <div class="mini-field">
+                                <label>عرض 2</label>
+                                <input type="number" step="0.01" min="0" id="truckW2" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                            </div>
+                            <div class="mini-field">
+                                <label>عرض 3</label>
+                                <input type="number" step="0.01" min="0" id="truckW3" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                            </div>
+                            <div class="mini-field">
+                                <label>عرض 4</label>
+                                <input type="number" step="0.01" min="0" id="truckW4" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                            </div>
+                            <div class="mini-field">
+                                <label>عرض 5</label>
+                                <input type="number" step="0.01" min="0" id="truckW5" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. الارتفاعات (3 نوافذ) -->
+                    <div class="dim-group-box">
+                        <div class="dim-group-header">
+                            <div class="dim-group-title">
+                                <i class="fa-solid fa-arrows-up-down" style="color:var(--accent-cyan);"></i>
+                                قياسات الارتفاع (3 نوافذ)
+                                <span class="req-hint">ارتفاع 1 على الأقل مطلوب</span>
+                            </div>
+                            <div class="dim-avg-badge">المعدل: <span id="avgHeightDisplay">0.00</span> م</div>
+                        </div>
+                        <div class="dim-inputs-row-3">
+                            <div class="mini-field">
+                                <label>ارتفاع 1 *</label>
+                                <input type="number" step="0.01" min="0" id="truckH1" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                            </div>
+                            <div class="mini-field">
+                                <label>ارتفاع 2</label>
+                                <input type="number" step="0.01" min="0" id="truckH2" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                            </div>
+                            <div class="mini-field">
+                                <label>ارتفاع 3</label>
+                                <input type="number" step="0.01" min="0" id="truckH3" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- رسالة التنبيه عند عدم إدخال القياسات المطلوبة -->
+                    <div id="dimValidationAlert" class="validation-alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span id="dimValidationText">يرجى إدخال قيمة واحدة على الأقل في الطول، والعرض، والارتفاع!</span>
                     </div>
 
                     <div class="trailer-toggle-box">
@@ -889,15 +1084,15 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label>طول العربانة (م)</label>
-                                <input type="number" step="0.01" id="trailerLength" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                                <input type="number" step="0.01" min="0" id="trailerLength" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
                             </div>
                             <div class="form-group">
                                 <label>عرض العربانة (م)</label>
-                                <input type="number" step="0.01" id="trailerWidth" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                                <input type="number" step="0.01" min="0" id="trailerWidth" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
                             </div>
                             <div class="form-group">
                                 <label>ارتفاع العربانة (م)</label>
-                                <input type="number" step="0.01" id="trailerHeight" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
+                                <input type="number" step="0.01" min="0" id="trailerHeight" class="form-control" placeholder="0.00" oninput="calculateVolumes()">
                             </div>
                         </div>
                     </div>
@@ -905,6 +1100,7 @@
                     <div class="calc-result-box">
                         <div style="font-size:0.85rem; color:var(--text-secondary);">إجمالي الذرعة الكلية (السيارة + العربانة)</div>
                         <div class="val" id="totalVolumeDisplay">0.00 م³</div>
+                        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;" id="truckVolumeBreakdown">حجم السيارة: 0.00 م³</div>
                     </div>
 
                     <div class="form-group full-width" style="margin-top:15px;">
@@ -913,7 +1109,7 @@
                     </div>
 
                     <div class="modal-footer" style="padding-right:0; padding-left:0;">
-                        <button type="button" class="btn btn-secondary" onclick="closeModal('entryFormModal')">إلغاء</button>
+                        <button type="button" class="btn btn-secondary" onclick="cancelEntryForm()">إلغاء</button>
                         <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> حفظ الذرعة</button>
                     </div>
                 </form>
@@ -1011,7 +1207,7 @@
                                 <th>رقم السيارة</th>
                                 <th>اسم السائق</th>
                                 <th>نوع المادة</th>
-                                <th>أبعاد السيارة (ط×ع×ر)</th>
+                                <th>معدل الأبعاد (ط×ع×ر)</th>
                                 <th>أبعاد العربانة (ط×ع×ر)</th>
                                 <th>الحجم الكلي (م³)</th>
                                 <th>إجراءات</th>
@@ -1056,7 +1252,19 @@
                     <td id="pMaterial"></td>
                 </tr>
                 <tr>
-                    <th>أبعاد صندوق السيارة (ط×ع×ر):</th>
+                    <th>تفاصيل الأطوال (4 قياسات):</th>
+                    <td id="pTruckLengthsDetail"></td>
+                </tr>
+                <tr>
+                    <th>تفاصيل العروضات (5 قياسات):</th>
+                    <td id="pTruckWidthsDetail"></td>
+                </tr>
+                <tr>
+                    <th>تفاصيل الارتفاعات (3 قياسات):</th>
+                    <td id="pTruckHeightsDetail"></td>
+                </tr>
+                <tr>
+                    <th>معدل أبعاد السيارة (ط×ع×ر):</th>
                     <td id="pTruckDim"></td>
                 </tr>
                 <tr>
@@ -1116,6 +1324,7 @@
         let records = [];
         let activeUserSite = '';
         let mediaStream = null;
+        let returnToTableAfterEdit = false; // لتتبع العودة للجدول العام بعد التعديل
 
         const STORAGE_KEY = 'mould_factory_records_db';
 
@@ -1167,7 +1376,6 @@
             if (data) {
                 Object.keys(data).forEach(key => {
                     let record = { id: key, ...data[key] };
-                    // تنظيف وتصفية رقم السيارة القديم ليصبح أرقاماً فقط
                     if (record.truckNumber) {
                         record.truckNumber = record.truckNumber.toString().replace(/[^0-9]/g, '');
                     }
@@ -1227,17 +1435,50 @@
             document.getElementById('recordDateTime').value = now.toISOString().slice(0, 16);
         }
 
+        function getDimensionStats(ids) {
+            const validValues = [];
+            const allValues = [];
+            ids.forEach(id => {
+                const raw = parseFloat(document.getElementById(id).value);
+                if (!isNaN(raw) && raw > 0) {
+                    validValues.push(raw);
+                    allValues.push(raw);
+                } else {
+                    allValues.push(0);
+                }
+            });
+            const avg = validValues.length > 0
+                ? validValues.reduce((sum, v) => sum + v, 0) / validValues.length
+                : 0;
+            return {
+                validCount: validValues.length,
+                validValues,
+                allValues,
+                avg
+            };
+        }
+
         window.openAddForm = function(siteName) {
+            returnToTableAfterEdit = false;
             document.getElementById('recordForm').reset();
             document.getElementById('editRecordId').value = '';
             document.getElementById('recordSite').value = siteName;
             document.getElementById('displaySiteName').value = siteName;
             document.getElementById('formTitle').innerHTML = `<i class="fa-solid fa-plus"></i> إضافة ذرعة جديدة - ${siteName}`;
+            document.getElementById('dimValidationAlert').style.display = 'none';
             
             toggleTrailerSection();
             calculateVolumes();
             setDefaultDateTime();
             openModal('entryFormModal');
+        };
+
+        window.cancelEntryForm = function() {
+            closeModal('entryFormModal');
+            if (returnToTableAfterEdit) {
+                returnToTableAfterEdit = false;
+                openModal('allDataTableModal');
+            }
         };
 
         window.toggleTrailerSection = function() {
@@ -1255,10 +1496,19 @@
         };
 
         window.calculateVolumes = function() {
-            const tL = parseFloat(document.getElementById('truckLength').value) || 0;
-            const tW = parseFloat(document.getElementById('truckWidth').value) || 0;
-            const tH = parseFloat(document.getElementById('truckHeight').value) || 0;
-            const truckVol = tL * tW * tH;
+            const lengthStats = getDimensionStats(['truckL1', 'truckL2', 'truckL3', 'truckL4']);
+            const widthStats  = getDimensionStats(['truckW1', 'truckW2', 'truckW3', 'truckW4', 'truckW5']);
+            const heightStats = getDimensionStats(['truckH1', 'truckH2', 'truckH3']);
+
+            document.getElementById('avgLengthDisplay').innerText = lengthStats.avg.toFixed(2);
+            document.getElementById('avgWidthDisplay').innerText  = widthStats.avg.toFixed(2);
+            document.getElementById('avgHeightDisplay').innerText = heightStats.avg.toFixed(2);
+
+            if (lengthStats.validCount >= 1 && widthStats.validCount >= 1 && heightStats.validCount >= 1) {
+                document.getElementById('dimValidationAlert').style.display = 'none';
+            }
+
+            const truckVol = lengthStats.avg * widthStats.avg * heightStats.avg;
 
             let trailerVol = 0;
             if (document.getElementById('hasTrailerToggle').checked) {
@@ -1270,15 +1520,40 @@
 
             const totalVol = truckVol + trailerVol;
             document.getElementById('totalVolumeDisplay').innerText = `${totalVol.toFixed(2)} م³`;
-            return { truckVol, trailerVol, totalVol };
+            document.getElementById('truckVolumeBreakdown').innerText = `حجم السيارة: ${truckVol.toFixed(2)} م³` + (trailerVol > 0 ? ` | حجم العربانة: ${trailerVol.toFixed(2)} م³` : '');
+
+            return {
+                lengthStats,
+                widthStats,
+                heightStats,
+                truckVol,
+                trailerVol,
+                totalVol
+            };
         };
 
         window.saveRecord = function(e) {
             e.preventDefault();
-            const editId = document.getElementById('editRecordId').value;
-            const volumes = calculateVolumes();
-            const recordId = editId ? editId : 'loc_' + Date.now();
+            const calc = calculateVolumes();
+            const alertBox = document.getElementById('dimValidationAlert');
+            const alertText = document.getElementById('dimValidationText');
 
+            const missingParts = [];
+            if (calc.lengthStats.validCount < 1) missingParts.push('طول واحد على الأقل');
+            if (calc.widthStats.validCount < 1)  missingParts.push('عرض واحد على الأقل');
+            if (calc.heightStats.validCount < 1) missingParts.push('ارتفاع واحد على الأقل');
+
+            if (missingParts.length > 0) {
+                alertText.innerText = `لا يمكن الحفظ! يجب إدخال: (${missingParts.join(' ، ')}) بقيمة أكبر من 0.`;
+                alertBox.style.display = 'flex';
+                alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            alertBox.style.display = 'none';
+
+            const editId = document.getElementById('editRecordId').value;
+            const recordId = editId ? editId : 'loc_' + Date.now();
             const cleanTruckNumber = document.getElementById('truckNumber').value.replace(/[^0-9]/g, '');
 
             const recordData = {
@@ -1287,16 +1562,19 @@
                 truckNumber: cleanTruckNumber,
                 driverName: document.getElementById('driverName').value.trim(),
                 materialType: document.getElementById('materialType').value.trim(),
-                truckL: parseFloat(document.getElementById('truckLength').value) || 0,
-                truckW: parseFloat(document.getElementById('truckWidth').value) || 0,
-                truckH: parseFloat(document.getElementById('truckHeight').value) || 0,
+                truckL: Number(calc.lengthStats.avg.toFixed(3)),
+                truckW: Number(calc.widthStats.avg.toFixed(3)),
+                truckH: Number(calc.heightStats.avg.toFixed(3)),
+                truckLengths: calc.lengthStats.allValues,
+                truckWidths: calc.widthStats.allValues,
+                truckHeights: calc.heightStats.allValues,
                 hasTrailer: document.getElementById('hasTrailerToggle').checked,
                 trailerL: parseFloat(document.getElementById('trailerLength').value) || 0,
                 trailerW: parseFloat(document.getElementById('trailerWidth').value) || 0,
                 trailerH: parseFloat(document.getElementById('trailerHeight').value) || 0,
-                truckVolume: volumes.truckVol,
-                trailerVolume: volumes.trailerVol,
-                totalVolume: volumes.totalVol,
+                truckVolume: calc.truckVol,
+                trailerVolume: calc.trailerVol,
+                totalVolume: calc.totalVol,
                 notes: document.getElementById('recordNotes').value.trim()
             };
 
@@ -1311,6 +1589,12 @@
             renderAll();
             closeModal('entryFormModal');
 
+            // العودة للجدول العام تلقائياً بعد حفظ التعديل إذا تم فتحه من الجدول العام
+            if (returnToTableAfterEdit) {
+                returnToTableAfterEdit = false;
+                openModal('allDataTableModal');
+            }
+
             if (editId) {
                 set(ref(db, `records/${editId}`), recordData).catch(err => console.log("Firebase sync fallback:", err));
             } else {
@@ -1323,6 +1607,18 @@
             const item = records.find(r => r.id === id);
             if (!item) return;
 
+            // التحقق مما إذا كانت نافذة الجدول العام مفتوحة لإغلاقها فوراً وإظهار واجهة التعديل مباشرة
+            const tableModal = document.getElementById('allDataTableModal');
+            if (tableModal.classList.contains('active')) {
+                returnToTableAfterEdit = true;
+                closeModal('allDataTableModal');
+            } else {
+                returnToTableAfterEdit = false;
+            }
+
+            // إغلاق نافذة البحث أيضاً إن كانت مفتوحة
+            closeModal('searchModal');
+
             document.getElementById('editRecordId').value = item.id;
             document.getElementById('recordSite').value = item.site;
             document.getElementById('displaySiteName').value = item.site;
@@ -1330,18 +1626,30 @@
             document.getElementById('truckNumber').value = (item.truckNumber || '').toString().replace(/[^0-9]/g, '');
             document.getElementById('driverName').value = item.driverName;
             document.getElementById('materialType').value = item.materialType;
+            document.getElementById('dimValidationAlert').style.display = 'none';
 
-            document.getElementById('truckLength').value = item.truckL;
-            document.getElementById('truckWidth').value = item.truckW;
-            document.getElementById('truckHeight').value = item.truckH;
+            const lengths = Array.isArray(item.truckLengths) ? item.truckLengths : [item.truckL || 0, 0, 0, 0];
+            ['truckL1', 'truckL2', 'truckL3', 'truckL4'].forEach((fieldId, idx) => {
+                document.getElementById(fieldId).value = lengths[idx] > 0 ? lengths[idx] : '';
+            });
+
+            const widths = Array.isArray(item.truckWidths) ? item.truckWidths : [item.truckW || 0, 0, 0, 0, 0];
+            ['truckW1', 'truckW2', 'truckW3', 'truckW4', 'truckW5'].forEach((fieldId, idx) => {
+                document.getElementById(fieldId).value = widths[idx] > 0 ? widths[idx] : '';
+            });
+
+            const heights = Array.isArray(item.truckHeights) ? item.truckHeights : [item.truckH || 0, 0, 0];
+            ['truckH1', 'truckH2', 'truckH3'].forEach((fieldId, idx) => {
+                document.getElementById(fieldId).value = heights[idx] > 0 ? heights[idx] : '';
+            });
 
             document.getElementById('hasTrailerToggle').checked = item.hasTrailer;
             toggleTrailerSection();
 
             if (item.hasTrailer) {
-                document.getElementById('trailerLength').value = item.trailerL;
-                document.getElementById('trailerWidth').value = item.trailerW;
-                document.getElementById('trailerHeight').value = item.trailerH;
+                document.getElementById('trailerLength').value = item.trailerL || '';
+                document.getElementById('trailerWidth').value = item.trailerW || '';
+                document.getElementById('trailerHeight').value = item.trailerH || '';
             }
 
             document.getElementById('recordNotes').value = item.notes || '';
@@ -1355,7 +1663,7 @@
             const item = records.find(r => r.id === id);
             if (!item) return;
 
-            if (confirm('هل أنت تأكد من إزالة هذا السجل نهائياً؟')) {
+            if (confirm('هل أنت متأكد من إزالة هذا السجل نهائياً؟')) {
                 records = records.filter(r => r.id !== id);
                 saveLocalBackup();
                 renderAll();
@@ -1369,7 +1677,7 @@
                 return;
             }
 
-            if (!confirm('هل أنت تأكد من إزالة الذرعات المكررة لنفس رقم السيارة؟\n(سوف يتم الاحتفاظ بأحدث سجل وتاريخ لكل سيارة وحذف السجلات القديمة).')) {
+            if (!confirm('هل أنت متأكد من إزالة الذرعات المكررة لنفس رقم السيارة؟\n(سوف يتم الاحتفاظ بأحدث سجل وتاريخ لكل سيارة وحذف السجلات القديمة).')) {
                 return;
             }
 
@@ -1407,16 +1715,35 @@
             alert(`تمت إزالة ${removedIds.length} سجل مكرر بنجاح!`);
         };
 
+        function formatMeasuredList(arr, fallbackSingle) {
+            if (Array.isArray(arr)) {
+                const valid = arr.filter(v => Number(v) > 0);
+                if (valid.length > 0) {
+                    return valid.map(v => `${v} م`).join(' ، ');
+                }
+            }
+            return fallbackSingle ? `${fallbackSingle} م` : '-';
+        }
+
         window.printSingleRecord = function(id) {
             const item = records.find(r => r.id === id);
             if (!item) return;
+
+            const avgL = Number(item.truckL || 0).toFixed(2);
+            const avgW = Number(item.truckW || 0).toFixed(2);
+            const avgH = Number(item.truckH || 0).toFixed(2);
 
             document.getElementById('pDate').innerText = formatDate(item.dateTime);
             document.getElementById('pSite').innerText = item.site;
             document.getElementById('pTruckNum').innerText = item.truckNumber;
             document.getElementById('pDriver').innerText = item.driverName;
             document.getElementById('pMaterial').innerText = item.materialType;
-            document.getElementById('pTruckDim').innerText = `${item.truckL} م (طول) × ${item.truckW} م (عرض) × ${item.truckH} م (ارتفاع)`;
+
+            document.getElementById('pTruckLengthsDetail').innerText = `${formatMeasuredList(item.truckLengths, item.truckL)} (المعدل: ${avgL} م)`;
+            document.getElementById('pTruckWidthsDetail').innerText  = `${formatMeasuredList(item.truckWidths, item.truckW)} (المعدل: ${avgW} م)`;
+            document.getElementById('pTruckHeightsDetail').innerText = `${formatMeasuredList(item.truckHeights, item.truckH)} (المعدل: ${avgH} م)`;
+
+            document.getElementById('pTruckDim').innerText = `${avgL} م (طول) × ${avgW} م (عرض) × ${avgH} م (ارتفاع)`;
             document.getElementById('pTruckVol').innerText = `${item.truckVolume.toFixed(2)} م³`;
             
             if (item.hasTrailer) {
@@ -1472,13 +1799,14 @@
             recent.forEach(r => {
                 const siteBadge = r.site === 'الموقع الشمالي' ? 'badge-north' : 'badge-south';
                 const trailerText = r.hasTrailer ? `${r.trailerVolume.toFixed(2)} م³` : 'لا يوجد';
+                const dimText = `${Number(r.truckL || 0).toFixed(2)} × ${Number(r.truckW || 0).toFixed(2)} × ${Number(r.truckH || 0).toFixed(2)}`;
                 tbody.innerHTML += `
                     <tr>
                         <td>${formatDate(r.dateTime)}</td>
                         <td><strong>${r.truckNumber}</strong></td>
                         <td>${r.driverName}</td>
                         <td><span class="badge-site ${siteBadge}">${r.site}</span></td>
-                        <td>${r.truckL} × ${r.truckW} × ${r.truckH}</td>
+                        <td>${dimText}</td>
                         <td>${trailerText}</td>
                         <td style="font-weight:800; color:var(--accent-cyan);">${r.totalVolume.toFixed(2)} م³</td>
                     </tr>
@@ -1508,7 +1836,7 @@
 
             filteredRecords.forEach((r, idx) => {
                 const siteBadge = r.site === 'الموقع الشمالي' ? 'badge-north' : 'badge-south';
-                const truckDim = `${r.truckL} × ${r.truckW} × ${r.truckH}`;
+                const truckDim = `${Number(r.truckL || 0).toFixed(2)} × ${Number(r.truckW || 0).toFixed(2)} × ${Number(r.truckH || 0).toFixed(2)}`;
                 const trailerDim = r.hasTrailer ? `${r.trailerL} × ${r.trailerW} × ${r.trailerH}` : '-';
 
                 tbody.innerHTML += `
@@ -1523,9 +1851,9 @@
                         <td>${trailerDim}</td>
                         <td style="font-weight:800; color:var(--accent-gold);">${r.totalVolume.toFixed(2)} م³</td>
                         <td>
-                            <button class="action-icon-btn print" onclick="printSingleRecord('${r.id}')" title="طباعة ذرعة A4"><i class="fa-solid fa-print"></i></button>
-                            <button class="action-icon-btn edit" onclick="editRecord('${r.id}')" title="تعديل"><i class="fa-solid fa-pen"></i></button>
-                            <button class="action-icon-btn delete" onclick="deleteRecord('${r.id}')" title="حذف"><i class="fa-solid fa-trash"></i></button>
+                            <button type="button" class="action-icon-btn print" onclick="printSingleRecord('${r.id}')" title="طباعة ذرعة A4"><i class="fa-solid fa-print"></i></button>
+                            <button type="button" class="action-icon-btn edit" onclick="editRecord('${r.id}')" title="تعديل"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" class="action-icon-btn delete" onclick="deleteRecord('${r.id}')" title="حذف"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>
                 `;
@@ -1564,7 +1892,7 @@
                         <td><span class="badge-site ${siteBadge}">${r.site}</span></td>
                         <td style="font-weight:800; color:var(--accent-cyan);">${r.totalVolume.toFixed(2)} م³</td>
                         <td>
-                            <button class="btn btn-primary" style="padding: 4px 10px; font-size: 0.78rem;" onclick="printSingleRecord('${r.id}')">
+                            <button type="button" class="btn btn-primary" style="padding: 4px 10px; font-size: 0.78rem;" onclick="printSingleRecord('${r.id}')">
                                 <i class="fa-solid fa-print"></i> طباعة A4
                             </button>
                         </td>
