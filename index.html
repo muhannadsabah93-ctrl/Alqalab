@@ -736,7 +736,7 @@
             padding: 14px 16px;
             margin-top: 12px;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 12px;
         }
 
@@ -1279,8 +1279,13 @@
                             </div>
 
                             <div class="form-group">
-                                <label>الكمية المكتوبة / الموجود (الذي يُطرح من ذرعة السيارة)</label>
-                                <input type="number" step="0.01" min="0.01" id="posQuantity" class="form-control" placeholder="0.00" oninput="syncTruckWithRecords()" required>
+                                <label>رقم الوصل (اختياري)</label>
+                                <input type="text" id="posReceiptNumber" class="form-control" placeholder="أدخل رقم الوصل إن وجد...">
+                            </div>
+
+                            <div class="form-group">
+                                <label>النقص في السيارة</label>
+                                <input type="number" step="0.01" min="0" id="posShortage" class="form-control" placeholder="0.00" oninput="syncTruckWithRecords()" required>
                             </div>
 
                             <div class="form-group">
@@ -1288,25 +1293,21 @@
                                 <input type="datetime-local" id="posDateTime" class="form-control" required>
                             </div>
 
-                            <div class="form-group">
+                            <div class="form-group full-width">
                                 <label>ملاحظات</label>
                                 <input type="text" id="posNotes" class="form-control" placeholder="تفاصيل إضافية...">
                             </div>
                         </div>
 
-                        <!-- مزامنة رقم السيارة مع قاعدة بيانات الجدول السابق وحساب النقص والصافي الموجود حالياً -->
+                        <!-- مزامنة رقم السيارة وحساب الحمولة الفعلية (إجمالي الذرعة ناقص النقص في السيارة) -->
                         <div class="sync-info-box">
                             <div class="sync-stat-item">
-                                <div class="sync-stat-label">إجمالي ذرعة السيارة الفعلية</div>
-                                <div class="sync-stat-value" id="posActualVolumeDisplay">غير مرتبط بسجل</div>
+                                <div class="sync-stat-label">إجمالي ذرعة السيارة</div>
+                                <div class="sync-stat-value" id="posActualVolumeDisplay">أدخل رقم السيارة</div>
                             </div>
                             <div class="sync-stat-item">
-                                <div class="sync-stat-label">النقص في السيارة (الذرعة − المكتوب)</div>
-                                <div class="sync-stat-value" id="posDeficitDisplay">0.00</div>
-                            </div>
-                            <div class="sync-stat-item">
-                                <div class="sync-stat-label">الصافي الموجود حالياً (في الحوض)</div>
-                                <div class="sync-stat-value ok" id="posCurrentStockDisplay">0.00</div>
+                                <div class="sync-stat-label">الحمولة الفعلية (إجمالي الذرعة − النقص في السيارة)</div>
+                                <div class="sync-stat-value ok" id="posActualLoadDisplay">0.00 م³</div>
                             </div>
                         </div>
 
@@ -1362,7 +1363,7 @@
                                 <div class="sync-stat-value deficit" id="expAmountPreviewDisplay">0.00</div>
                             </div>
                             <div class="sync-stat-item">
-                                <div class="sync-stat-label">الصافي الموجود حالياً في الحوض</div>
+                                <div class="sync-stat-label">المتبقي في الحوض بعد الخصم</div>
                                 <div class="sync-stat-value ok" id="expAfterStockDisplay">0.00</div>
                             </div>
                         </div>
@@ -1414,12 +1415,12 @@
                                     <th>#</th>
                                     <th>التاريخ والوقت</th>
                                     <th>المادة</th>
+                                    <th>رقم الوصل</th>
                                     <th>رقم السيارة</th>
                                     <th>اسم السائق</th>
-                                    <th>الكمية المكتوبة</th>
-                                    <th>ذرعة السيارة</th>
+                                    <th>إجمالي الذرعة</th>
                                     <th>النقص في السيارة</th>
-                                    <th>الصافي الموجود</th>
+                                    <th>الحمولة الفعلية</th>
                                     <th>ملاحظات</th>
                                     <th>حذف</th>
                                 </tr>
@@ -1948,13 +1949,23 @@
 
         bindPositionFirebaseListeners();
 
+        function getEntryActualLoad(entry) {
+            if (entry.actualLoad !== undefined && entry.actualLoad !== null) {
+                return Number(entry.actualLoad);
+            }
+            if (entry.actualVolume !== undefined && entry.actualVolume !== null && entry.shortage !== undefined && entry.shortage !== null) {
+                return Number((Number(entry.actualVolume) - Number(entry.shortage)).toFixed(2));
+            }
+            return Number(entry.quantity || 0);
+        }
+
         function getBasinBreakdown(siteName, material) {
             if (!siteName) return { base: 0, incoming: 0, spent: 0, remaining: 0, totalCapacity: 0 };
             const st = sitePositionState[siteName];
             const base = Number(st.baseStock[material] || 0);
             const incoming = st.entries
                 .filter(e => e.material === material)
-                .reduce((sum, e) => sum + (Number(e.quantity) || 0), 0);
+                .reduce((sum, e) => sum + getEntryActualLoad(e), 0);
             const spent = st.expenses
                 .filter(ex => ex.material === material)
                 .reduce((sum, ex) => sum + (Number(ex.quantity) || 0), 0);
@@ -2124,53 +2135,37 @@
             datalist.innerHTML = uniqueTrucks.map(num => `<option value="${num}">`).join('');
         }
 
-        // إجمالي ذرعة السيارة ناقص الكمية المكتوبة يعطي النقص في السيارة والصافي الموجود حالياً
+        // الحمولة الفعلية = إجمالي الذرعة ناقص النقص في السيارة
         window.syncTruckWithRecords = function() {
             if (!activeUserSite) return;
             const truckInput = (document.getElementById('posTruckNumber').value || '').trim();
-            const mat = document.getElementById('posMaterial').value;
-            const qty = parseFloat(document.getElementById('posQuantity').value) || 0;
+            const shortage = parseFloat(document.getElementById('posShortage').value) || 0;
 
             const actualEl = document.getElementById('posActualVolumeDisplay');
-            const deficitEl = document.getElementById('posDeficitDisplay');
-            const stockEl = document.getElementById('posCurrentStockDisplay');
+            const loadEl = document.getElementById('posActualLoadDisplay');
             const driverInput = document.getElementById('posDriverName');
-
-            const stats = getBasinBreakdown(activeUserSite, mat);
-            const netBasinAfterEntry = stats.remaining + qty;
-            stockEl.innerText = `${netBasinAfterEntry.toFixed(2)} (الحالي: ${stats.remaining.toFixed(2)})`;
-            stockEl.className = netBasinAfterEntry >= 0 ? 'sync-stat-value ok' : 'sync-stat-value deficit';
 
             const matchedRecord = truckInput
                 ? records.find(r => r.site === activeUserSite && String(r.truckNumber).trim() === truckInput)
                 : null;
 
             if (matchedRecord) {
-                const actualVol = Number(matchedRecord.totalVolume || 0);
-                actualEl.innerText = `${actualVol.toFixed(2)} م³`;
+                const totalMeasurement = Number(matchedRecord.totalVolume || 0);
+                actualEl.innerText = `${totalMeasurement.toFixed(2)} م³`;
                 actualEl.className = 'sync-stat-value ok';
 
                 if (!driverInput.value.trim() && matchedRecord.driverName) {
                     driverInput.value = matchedRecord.driverName;
                 }
 
-                // المعادلة المطلوبة: إجمالي سيارة الذرعة ناقص المكتوب = النقص في السيارة
-                const truckShortfall = Number((actualVol - qty).toFixed(2));
-                if (truckShortfall > 0) {
-                    deficitEl.innerText = `نقص ${truckShortfall.toFixed(2)} م³ (صافي: ${qty.toFixed(2)})`;
-                    deficitEl.className = 'sync-stat-value deficit';
-                } else if (truckShortfall < 0) {
-                    deficitEl.innerText = `زيادة ${Math.abs(truckShortfall).toFixed(2)} م³ (صافي: ${qty.toFixed(2)})`;
-                    deficitEl.className = 'sync-stat-value';
-                } else {
-                    deficitEl.innerText = `مطابق 0.00 (صافي: ${qty.toFixed(2)})`;
-                    deficitEl.className = 'sync-stat-value ok';
-                }
+                const actualLoad = Number((totalMeasurement - shortage).toFixed(2));
+                loadEl.innerText = `${actualLoad.toFixed(2)} م³`;
+                loadEl.className = actualLoad >= 0 ? 'sync-stat-value ok' : 'sync-stat-value deficit';
             } else {
                 actualEl.innerText = truckInput ? 'غير موجود في سجل الموقع' : 'أدخل رقم السيارة';
                 actualEl.className = 'sync-stat-value';
-                deficitEl.innerText = '-';
-                deficitEl.className = 'sync-stat-value';
+                loadEl.innerText = '0.00 م³';
+                loadEl.className = 'sync-stat-value';
             }
         };
 
@@ -2181,25 +2176,36 @@
             const mat = document.getElementById('posMaterial').value;
             const truckNumber = (document.getElementById('posTruckNumber').value || '').replace(/[^0-9]/g, '').trim();
             const driverName = (document.getElementById('posDriverName').value || '').trim();
-            const quantity = parseFloat(document.getElementById('posQuantity').value) || 0;
+            const receiptNumber = (document.getElementById('posReceiptNumber').value || '').trim();
+            const shortage = parseFloat(document.getElementById('posShortage').value) || 0;
             const dateTime = document.getElementById('posDateTime').value;
             const notes = (document.getElementById('posNotes').value || '').trim();
             const alertBox = document.getElementById('posFormAlert');
             const alertText = document.getElementById('posFormAlertText');
 
-            if (!truckNumber || !driverName || quantity <= 0) {
-                alertText.innerText = 'يرجى إدخال رقم السيارة، اسم السائق، وكمية صحيحة أكبر من صفر.';
+            if (!truckNumber || !driverName || shortage < 0) {
+                alertText.innerText = 'يرجى إدخال رقم السيارة واسم السائق وقيمة صحيحة للنقص في السيارة.';
                 alertBox.style.display = 'flex';
                 return;
             }
-            alertBox.style.display = 'none';
 
             const matchedRecord = records.find(r => r.site === activeUserSite && String(r.truckNumber).trim() === truckNumber);
-            const actualVolume = matchedRecord ? Number(matchedRecord.totalVolume || 0) : null;
-            const deficit = actualVolume !== null ? Number((actualVolume - quantity).toFixed(2)) : null;
+            if (!matchedRecord) {
+                alertText.innerText = 'رقم السيارة غير مسجل في ذرعات هذا الموقع! يرجى تسجيل ذرعة السيارة أولاً.';
+                alertBox.style.display = 'flex';
+                return;
+            }
 
-            const prevStats = getBasinBreakdown(activeUserSite, mat);
-            const netCurrentAfterSave = Number((prevStats.remaining + quantity).toFixed(2));
+            const totalMeasurement = Number(matchedRecord.totalVolume || 0);
+            const actualLoad = Number((totalMeasurement - shortage).toFixed(2));
+
+            if (actualLoad < 0) {
+                alertText.innerText = 'النقص في السيارة أكبر من إجمالي ذرعة السيارة!';
+                alertBox.style.display = 'flex';
+                return;
+            }
+
+            alertBox.style.display = 'none';
 
             const entryId = 'pos_' + Date.now();
             const entryData = {
@@ -2207,10 +2213,11 @@
                 material: mat,
                 truckNumber,
                 driverName,
-                quantity,
-                actualVolume,
-                deficit,
-                netCurrent: netCurrentAfterSave,
+                receiptNumber,
+                actualVolume: totalMeasurement,
+                shortage: shortage,
+                actualLoad: actualLoad,
+                quantity: actualLoad,
                 dateTime,
                 notes
             };
@@ -2223,7 +2230,8 @@
 
             document.getElementById('posTruckNumber').value = '';
             document.getElementById('posDriverName').value = '';
-            document.getElementById('posQuantity').value = '';
+            document.getElementById('posReceiptNumber').value = '';
+            document.getElementById('posShortage').value = '';
             document.getElementById('posNotes').value = '';
             syncTruckWithRecords();
 
@@ -2349,42 +2357,29 @@
                 return;
             }
 
-            const currentBasinRemaining = getBasinBreakdown(activeUserSite, activeSelectedMaterialLog).remaining;
-
             entries.forEach((item, idx) => {
-                const actualText = (item.actualVolume !== null && item.actualVolume !== undefined)
-                    ? `${Number(item.actualVolume).toFixed(2)} م³`
-                    : 'غير مسجل';
-                let deficitText = '-';
-                let deficitStyle = 'color:var(--text-muted);';
-                if (item.deficit !== null && item.deficit !== undefined) {
-                    if (Number(item.deficit) > 0) {
-                        deficitText = `نقص ${Number(item.deficit).toFixed(2)}`;
-                        deficitStyle = 'color:#f87171; font-weight:800;';
-                    } else if (Number(item.deficit) < 0) {
-                        deficitText = `زيادة ${Math.abs(Number(item.deficit)).toFixed(2)}`;
-                        deficitStyle = 'color:#fbbf24; font-weight:800;';
-                    } else {
-                        deficitText = 'مطابق (0.00)';
-                        deficitStyle = 'color:#34d399; font-weight:800;';
-                    }
-                }
+                const totalVol = (item.actualVolume !== null && item.actualVolume !== undefined)
+                    ? Number(item.actualVolume)
+                    : getEntryActualLoad(item);
 
-                const netDisplayVal = (item.netCurrent !== undefined && item.netCurrent !== null)
-                    ? Number(item.netCurrent).toFixed(2)
-                    : currentBasinRemaining.toFixed(2);
+                const shortageVal = (item.shortage !== undefined && item.shortage !== null)
+                    ? Number(item.shortage)
+                    : 0;
+
+                const actualLoadVal = getEntryActualLoad(item);
+                const receiptText = item.receiptNumber ? item.receiptNumber : '-';
 
                 tbody.innerHTML += `
                     <tr>
                         <td>${idx + 1}</td>
                         <td>${formatDate(item.dateTime)}</td>
                         <td>${item.material}</td>
+                        <td>${receiptText}</td>
                         <td><strong>${item.truckNumber}</strong></td>
                         <td>${item.driverName}</td>
-                        <td style="font-weight:800; color:var(--accent-cyan);">${Number(item.quantity).toFixed(2)}</td>
-                        <td>${actualText}</td>
-                        <td style="${deficitStyle}">${deficitText}</td>
-                        <td style="font-weight:800; color:#34d399;">${netDisplayVal}</td>
+                        <td style="font-weight:700; color:var(--accent-cyan);">${totalVol.toFixed(2)} م³</td>
+                        <td style="font-weight:800; color:#f87171;">${shortageVal.toFixed(2)} م³</td>
+                        <td style="font-weight:900; color:#34d399;">${actualLoadVal.toFixed(2)} م³</td>
                         <td>${item.notes || '-'}</td>
                         <td>
                             <button type="button" class="action-icon-btn delete" onclick="deletePositionEntry('${item.id}')" title="حذف">
