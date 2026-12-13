@@ -1420,7 +1420,8 @@
 
                             <div class="form-group">
                                 <label>رقم السيارة / الآلية</label>
-                                <input type="text" id="posTruckNumber" class="form-control" list="siteTruckNumbersList" placeholder="أدخل رقم السيارة أو الآلية..." inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, ''); syncTruckWithRecords();" required>
+                                <input type="text" id="posTruckNumber" class="form-control" list="siteTruckNumbersList" placeholder="أدخل رقم السيارة أو الآلية..." inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, ''); syncTruckWithRecords();
+                updatePositionPricePreview();" required>
                                 <datalist id="siteTruckNumbersList"></datalist>
                             </div>
 
@@ -1441,6 +1442,12 @@
                             <div class="form-group" id="posShortageGroup">
                                 <label>النقص في السيارة <span class="unit-tag">م³</span></label>
                                 <input type="number" step="0.01" min="0" id="posShortage" class="form-control" placeholder="0.00" oninput="syncTruckWithRecords()">
+                            </div>
+
+                            <!-- خانة السعر / المبلغ (تظهر دائماً لجميع المواد: رمل، حصو، سمنت، كاز، مادة مضافة) -->
+                            <div class="form-group" id="posPriceGroup">
+                                <label>السعر / المبلغ <span class="unit-tag">د.ع</span></label>
+                                <input type="number" step="any" min="0" id="posPrice" class="form-control" placeholder="أدخل السعر أو المبلغ..." oninput="updatePositionPricePreview()">
                             </div>
 
                             <div class="form-group" id="posReceiptGroup">
@@ -1464,6 +1471,10 @@
                                 <div class="sync-stat-label">الكمية المضافة</div>
                                 <div class="sync-stat-value ok" id="posUnitQtyPreview">0.00</div>
                             </div>
+                            <div class="sync-stat-item">
+                                <div class="sync-stat-label">السعر / المبلغ</div>
+                                <div class="sync-stat-value" id="posUnitPricePreview" style="color:var(--accent-gold);">0</div>
+                            </div>
                         </div>
 
                         <!-- مزامنة رقم السيارة وحساب الحمولة الفعلية (إجمالي الذرعة ناقص النقص في السيارة) -->
@@ -1475,6 +1486,10 @@
                             <div class="sync-stat-item">
                                 <div class="sync-stat-label">الحمولة الفعلية (إجمالي الذرعة − النقص في السيارة)</div>
                                 <div class="sync-stat-value ok" id="posActualLoadDisplay">0.00 م³</div>
+                            </div>
+                            <div class="sync-stat-item">
+                                <div class="sync-stat-label">السعر / المبلغ</div>
+                                <div class="sync-stat-value" id="posSyncPricePreview" style="color:var(--accent-gold);">0</div>
                             </div>
                         </div>
 
@@ -1613,7 +1628,7 @@
 
                     <div class="section-header" style="margin-bottom:12px;">
                         <h3 id="activeMaterialLogTitle"><i class="fa-solid fa-clipboard-list"></i> سجل الرمل</h3>
-                        <span style="font-size:0.85rem; color:var(--text-secondary);">عدد القيود: <strong id="posLogCount" style="color:#fff;">0</strong> | إجمالي الكمية: <strong id="posLogSum" style="color:#34d399;">0.00</strong></span>
+                        <span style="font-size:0.85rem; color:var(--text-secondary);">عدد القيود: <strong id="posLogCount" style="color:#fff;">0</strong> | إجمالي الكمية: <strong id="posLogSum" style="color:#34d399;">0.00</strong> | إجمالي المبالغ: <strong id="posLogPriceSum" style="color:var(--accent-gold);">0</strong></span>
                     </div>
 
                     <!-- فلتر السجلات حسب الشهر والسنة والبحث -->
@@ -1661,6 +1676,7 @@
                                     <th>رقم السيارة / الآلية</th>
                                     <th>اسم السائق</th>
                                     <th>الكمية</th>
+                                    <th>السعر / المبلغ</th>
                                     <th>ملاحظات</th>
                                     <th class="write-only-control">حذف</th>
                                 </tr>
@@ -2621,6 +2637,7 @@
 
                 autofillDriverFromTruck();
                 updateDirectQtyPreview();
+                updatePositionPricePreview();
             } else {
                 directGroup.style.display = 'none';
                 directInput.required = false;
@@ -2637,12 +2654,22 @@
             }
         };
 
+        window.updatePositionPricePreview = function() {
+            const priceVal = parseFloat(document.getElementById('posPrice')?.value) || 0;
+            const formatted = priceVal > 0 ? priceVal.toLocaleString('en-US') + ' د.ع' : '0';
+            const uEl = document.getElementById('posUnitPricePreview');
+            const sEl = document.getElementById('posSyncPricePreview');
+            if (uEl) uEl.innerText = formatted;
+            if (sEl) sEl.innerText = formatted;
+        };
+
         window.updateDirectQtyPreview = function() {
             const mat = document.getElementById('posMaterial').value;
             const unit = getMaterialUnit(mat);
             const qty = parseFloat(document.getElementById('posDirectQuantity').value) || 0;
             document.getElementById('posSelectedMatName').innerText = `حوض ${mat} (${unit})`;
             document.getElementById('posUnitQtyPreview').innerText = `${qty.toFixed(2)} ${unit}`;
+            updatePositionPricePreview();
         };
 
         function autofillDriverFromTruck() {
@@ -2715,6 +2742,8 @@
 
             const truckNumber = (document.getElementById('posTruckNumber').value || '').replace(/[^0-9]/g, '').trim();
             const driverName = (document.getElementById('posDriverName').value || '').trim();
+            const priceRaw = parseFloat(document.getElementById('posPrice').value);
+            const price = (!isNaN(priceRaw) && priceRaw >= 0) ? priceRaw : 0;
             const receiptNumber = (document.getElementById('posReceiptNumber').value || '').trim();
             const dateTime = document.getElementById('posDateTime').value;
             const notes = (document.getElementById('posNotes').value || '').trim();
@@ -2764,7 +2793,7 @@
                 }
             }
 
-            const fingerprint = `pos|${activeUserSite}|${mat}|${truckNumber}|${driverName}|${finalQuantity}|${dateTime}|${notes}`;
+            const fingerprint = `pos|${activeUserSite}|${mat}|${truckNumber}|${driverName}|${finalQuantity}|${price}|${dateTime}|${notes}`;
             if (isDuplicateBurst(fingerprint)) return;
 
             alertBox.style.display = 'none';
@@ -2776,6 +2805,7 @@
                 unit: unit,
                 truckNumber,
                 driverName,
+                price: price,
                 receiptNumber,
                 actualVolume: totalMeasurement,
                 shortage: shortage,
@@ -2795,6 +2825,7 @@
             document.getElementById('posTruckNumber').value = '';
             document.getElementById('posDriverName').value = '';
             document.getElementById('posDirectQuantity').value = '';
+            document.getElementById('posPrice').value = '';
             document.getElementById('posReceiptNumber').value = '';
             document.getElementById('posShortage').value = '';
             document.getElementById('posNotes').value = '';
@@ -2958,21 +2989,26 @@
 
             const unit = getMaterialUnit(activeSelectedMaterialLog);
             const totalQty = entries.reduce((sum, item) => sum + getEntryActualLoad(item), 0);
+            const totalPrice = entries.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
 
             document.getElementById('posLogCount').innerText = entries.length;
             const logSumEl = document.getElementById('posLogSum');
             if (logSumEl) logSumEl.innerText = `${totalQty.toFixed(2)} ${unit}`;
+            const logPriceSumEl = document.getElementById('posLogPriceSum');
+            if (logPriceSumEl) logPriceSumEl.innerText = totalPrice > 0 ? `${totalPrice.toLocaleString('en-US')} د.ع` : '0';
 
             tbody.innerHTML = '';
 
             if (entries.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="empty-state"><i class="fa-solid fa-folder-open"></i><br>لا توجد قيود مطابقة للفلتر في سجل ${activeSelectedMaterialLog} لـ ${activeUserSite}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="empty-state"><i class="fa-solid fa-folder-open"></i><br>لا توجد قيود مطابقة للفلتر في سجل ${activeSelectedMaterialLog} لـ ${activeUserSite}</td></tr>`;
                 return;
             }
 
             entries.forEach((item, idx) => {
                 const rowUnit = item.unit || unit;
                 const qtyVal = getEntryActualLoad(item);
+                const priceVal = Number(item.price) || 0;
+                const priceDisplay = priceVal > 0 ? `${priceVal.toLocaleString('en-US')} د.ع` : '-';
 
                 tbody.innerHTML += `
                     <tr>
@@ -2982,6 +3018,7 @@
                         <td><strong>${item.truckNumber}</strong></td>
                         <td>${item.driverName}</td>
                         <td style="font-weight:900; color:#34d399;">${qtyVal.toFixed(2)} ${rowUnit}</td>
+                        <td style="font-weight:800; color:var(--accent-gold);">${priceDisplay}</td>
                         <td>${item.notes || '-'}</td>
                         <td class="write-only-control">
                             <button type="button" class="action-icon-btn delete" onclick="deletePositionEntry('${item.id}')" title="حذف">
