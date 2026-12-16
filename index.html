@@ -636,8 +636,8 @@
             z-index: 1100;
         }
 
-        #stockAdjustModal, #openingBalancesModal {
-            z-index: 1200;
+        #stockAdjustModal, #openingBalancesModal, #editPositionItemModal {
+            z-index: 1250;
         }
 
         .modal-overlay.active { opacity: 1; visibility: visible; }
@@ -1353,6 +1353,69 @@
     </footer>
 
     <!-- MODALS -->
+    <!-- Edit Position Entry or Expense Modal -->
+    <div id="editPositionItemModal" class="modal-overlay">
+        <div class="modal-container medium">
+            <div class="modal-header">
+                <h3 id="editPosItemTitle"><i class="fa-solid fa-pen-to-square" style="color:var(--accent-cyan);"></i> تعديل الحركة</h3>
+                <button type="button" class="btn-close-modal" onclick="closeModal('editPositionItemModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="editPositionItemForm" onsubmit="saveEditedPositionItem(event)">
+                    <input type="hidden" id="editPosItemId">
+                    <input type="hidden" id="editPosItemKind"> <!-- 'entry' or 'expense' -->
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>المادة / الحوض</label>
+                            <input type="text" id="editPosMaterialDisplay" class="form-control" readonly style="font-weight:800; color:var(--accent-gold);">
+                        </div>
+
+                        <div class="form-group">
+                            <label>التاريخ والوقت</label>
+                            <input type="datetime-local" id="editPosDateTime" class="form-control" required>
+                        </div>
+
+                        <div class="form-group edit-entry-only">
+                            <label>رقم السيارة / الآلية</label>
+                            <input type="text" id="editPosTruckNumber" class="form-control" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                        </div>
+
+                        <div class="form-group edit-entry-only">
+                            <label>اسم السائق</label>
+                            <input type="text" id="editPosDriverName" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label>الكمية <span id="editPosUnitBadge" class="unit-tag">م³</span></label>
+                            <input type="number" step="0.01" min="0.01" id="editPosQuantity" class="form-control" required>
+                        </div>
+
+                        <div class="form-group edit-entry-only">
+                            <label>السعر / المبلغ <span class="unit-tag">د.ع</span></label>
+                            <input type="number" step="any" min="0" id="editPosPrice" class="form-control">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>الملاحظات</label>
+                            <input type="text" id="editPosNotes" class="form-control">
+                        </div>
+                    </div>
+
+                    <div id="editPosAlert" class="validation-alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span id="editPosAlertText"></span>
+                    </div>
+
+                    <div class="modal-footer" style="padding-right:0; padding-left:0; margin-top:18px;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('editPositionItemModal')">إلغاء</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Manual Opening Balances Modal ("إدخال الرصيد الافتتاحي لكل حوض") -->
     <div id="openingBalancesModal" class="modal-overlay">
         <div class="modal-container medium">
@@ -1608,7 +1671,7 @@
                                     <th>المادة / الحوض</th>
                                     <th>كمية المصروف</th>
                                     <th>ملاحظات</th>
-                                    <th class="write-only-control">حذف</th>
+                                    <th class="write-only-control">إجراءات</th>
                                 </tr>
                             </thead>
                             <tbody id="posExpenseLogBody"></tbody>
@@ -1678,7 +1741,7 @@
                                     <th>الكمية</th>
                                     <th>السعر / المبلغ</th>
                                     <th>ملاحظات</th>
-                                    <th class="write-only-control">حذف</th>
+                                    <th class="write-only-control">إجراءات</th>
                                 </tr>
                             </thead>
                             <tbody id="posMaterialLogBody"></tbody>
@@ -2130,6 +2193,10 @@
             return materialName === 'سمنت' || materialName === 'كاز' || materialName === 'مادة مضافة';
         }
 
+        function sortAscendingByDate(arr) {
+            return arr.sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+        }
+
         let records = [];
         let activeUserSite = '';
         let isViewerMode = false;
@@ -2221,10 +2288,15 @@
                             loadedBase[k] = Number(parsed.baseStock[k]);
                         }
                     });
+                    const entriesList = Array.isArray(parsed.entries) ? parsed.entries.filter(e => e.material !== 'غاز') : [];
+                    const expensesList = Array.isArray(parsed.expenses) ? parsed.expenses.filter(ex => ex.material !== 'غاز') : [];
+                    sortAscendingByDate(entriesList);
+                    sortAscendingByDate(expensesList);
+
                     sitePositionState[siteName] = {
                         baseStock: loadedBase,
-                        entries: Array.isArray(parsed.entries) ? parsed.entries.filter(e => e.material !== 'غاز') : [],
-                        expenses: Array.isArray(parsed.expenses) ? parsed.expenses.filter(ex => ex.material !== 'غاز') : []
+                        entries: entriesList,
+                        expenses: expensesList
                     };
                 } catch (e) {}
             }
@@ -2239,14 +2311,13 @@
                         const entriesArr = val.entries
                             ? Object.keys(val.entries).map(k => ({ id: k, ...val.entries[k] })).filter(e => e.material !== 'غاز')
                             : sitePositionState[siteName].entries;
-                        entriesArr.sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime));
+                        sortAscendingByDate(entriesArr);
 
                         const expensesArr = val.expenses
                             ? Object.keys(val.expenses).map(k => ({ id: k, ...val.expenses[k] })).filter(ex => ex.material !== 'غاز')
                             : sitePositionState[siteName].expenses;
-                        expensesArr.sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime));
+                        sortAscendingByDate(expensesArr);
 
-                        // الحفاظ على الرصيد الافتتاحي الحالي ما لم يأتِ رقم صالح من السحاب
                         const syncedBase = { ...sitePositionState[siteName].baseStock };
                         Object.keys(DEFAULT_BASE_STOCK).forEach(k => {
                             if (val.baseStock && val.baseStock[k] !== undefined && val.baseStock[k] !== null && !isNaN(Number(val.baseStock[k]))) {
@@ -2423,6 +2494,124 @@
             renderMaterialLogTable();
             renderExpenseLogTable();
         }
+
+        // تعديل حركة من السجلات أو مصروفات نهاية اليوم
+        window.openEditPositionItem = function(kind, id) {
+            if (!activeUserSite || isViewerMode) return;
+            const st = sitePositionState[activeUserSite];
+            const list = kind === 'expense' ? (st.expenses || []) : (st.entries || []);
+            const item = list.find(x => x.id === id);
+            if (!item) return;
+
+            document.getElementById('editPosAlert').style.display = 'none';
+            document.getElementById('editPosItemId').value = item.id;
+            document.getElementById('editPosItemKind').value = kind;
+            document.getElementById('editPosMaterialDisplay').value = `حوض ${item.material}`;
+            document.getElementById('editPosDateTime').value = item.dateTime || '';
+            document.getElementById('editPosNotes').value = item.notes || '';
+
+            const unit = item.unit || getMaterialUnit(item.material);
+            document.getElementById('editPosUnitBadge').innerText = unit;
+
+            const entryFields = document.querySelectorAll('.edit-entry-only');
+            if (kind === 'expense') {
+                document.getElementById('editPosItemTitle').innerHTML = `<i class="fa-solid fa-pen-to-square" style="color:#f87171;"></i> تعديل مصروف — ${item.material}`;
+                document.getElementById('editPosQuantity').value = Number(item.quantity || 0);
+                entryFields.forEach(el => el.style.display = 'none');
+            } else {
+                document.getElementById('editPosItemTitle').innerHTML = `<i class="fa-solid fa-pen-to-square" style="color:var(--accent-cyan);"></i> تعديل حركة وارد — ${item.material}`;
+                document.getElementById('editPosTruckNumber').value = item.truckNumber || '';
+                document.getElementById('editPosDriverName').value = item.driverName || '';
+                document.getElementById('editPosQuantity').value = getEntryActualLoad(item);
+                document.getElementById('editPosPrice').value = item.price !== undefined && item.price !== null ? item.price : '';
+                entryFields.forEach(el => el.style.display = 'flex');
+            }
+
+            openModal('editPositionItemModal');
+        };
+
+        window.saveEditedPositionItem = function(e) {
+            e.preventDefault();
+            if (!activeUserSite || isViewerMode) return;
+
+            const id = document.getElementById('editPosItemId').value;
+            const kind = document.getElementById('editPosItemKind').value;
+            const dateTime = document.getElementById('editPosDateTime').value;
+            const quantity = parseFloat(document.getElementById('editPosQuantity').value);
+            const notes = (document.getElementById('editPosNotes').value || '').trim();
+            const alertBox = document.getElementById('editPosAlert');
+            const alertText = document.getElementById('editPosAlertText');
+
+            if (!dateTime || isNaN(quantity) || quantity <= 0) {
+                alertText.innerText = 'يرجى إدخال تاريخ ووقت صحيحين وكمية أكبر من صفر.';
+                alertBox.style.display = 'flex';
+                return;
+            }
+
+            const st = sitePositionState[activeUserSite];
+
+            if (kind === 'expense') {
+                const idx = (st.expenses || []).findIndex(ex => ex.id === id);
+                if (idx === -1) return;
+
+                const updatedExp = {
+                    ...st.expenses[idx],
+                    dateTime,
+                    quantity: Number(quantity.toFixed(2)),
+                    notes
+                };
+                st.expenses[idx] = updatedExp;
+                sortAscendingByDate(st.expenses);
+                saveSitePositionLocal(activeUserSite);
+                populateYearFilterOptions();
+                renderWarehouseAndPosition();
+                closeModal('editPositionItemModal');
+
+                if (id && !id.startsWith('exp_')) {
+                    set(ref(db, `positions/${getSiteKey(activeUserSite)}/expenses/${id}`), updatedExp)
+                        .catch(err => console.log("Firebase edit expense sync fallback:", err));
+                }
+            } else {
+                const idx = (st.entries || []).findIndex(en => en.id === id);
+                if (idx === -1) return;
+
+                const truckNumber = (document.getElementById('editPosTruckNumber').value || '').replace(/[^0-9]/g, '').trim();
+                const driverName = (document.getElementById('editPosDriverName').value || '').trim();
+                const priceRaw = parseFloat(document.getElementById('editPosPrice').value);
+                const price = (!isNaN(priceRaw) && priceRaw >= 0) ? priceRaw : 0;
+
+                if (!truckNumber || !driverName) {
+                    alertText.innerText = 'يرجى إدخال رقم السيارة / الآلية واسم السائق.';
+                    alertBox.style.display = 'flex';
+                    return;
+                }
+
+                const prev = st.entries[idx];
+                const updatedEntry = {
+                    ...prev,
+                    dateTime,
+                    truckNumber,
+                    driverName,
+                    quantity: Number(quantity.toFixed(2)),
+                    actualLoad: Number(quantity.toFixed(2)),
+                    actualVolume: Number(quantity.toFixed(2)),
+                    shortage: 0,
+                    price,
+                    notes
+                };
+                st.entries[idx] = updatedEntry;
+                sortAscendingByDate(st.entries);
+                saveSitePositionLocal(activeUserSite);
+                populateYearFilterOptions();
+                renderWarehouseAndPosition();
+                closeModal('editPositionItemModal');
+
+                if (id && !id.startsWith('pos_')) {
+                    set(ref(db, `positions/${getSiteKey(activeUserSite)}/entries/${id}`), updatedEntry)
+                        .catch(err => console.log("Firebase edit entry sync fallback:", err));
+                }
+            }
+        };
 
         // نافذة إدخال الرصيد الافتتاحي يدوياً لكل حوض
         window.openOpeningBalancesModal = function() {
@@ -2815,8 +3004,8 @@
                 notes
             };
 
-            sitePositionState[activeUserSite].entries.unshift({ id: entryId, ...entryData });
-            sitePositionState[activeUserSite].entries.sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime));
+            sitePositionState[activeUserSite].entries.push({ id: entryId, ...entryData });
+            sortAscendingByDate(sitePositionState[activeUserSite].entries);
 
             saveSitePositionLocal(activeUserSite);
             populateYearFilterOptions();
@@ -2886,8 +3075,8 @@
                 notes
             };
 
-            sitePositionState[activeUserSite].expenses.unshift({ id: expId, ...expData });
-            sitePositionState[activeUserSite].expenses.sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime));
+            sitePositionState[activeUserSite].expenses.push({ id: expId, ...expData });
+            sortAscendingByDate(sitePositionState[activeUserSite].expenses);
 
             saveSitePositionLocal(activeUserSite);
             populateYearFilterOptions();
@@ -2921,6 +3110,8 @@
                 return true;
             });
 
+            sortAscendingByDate(expenses);
+
             const totalSum = expenses.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
             const countEl = document.getElementById('expFilteredCount');
             const sumEl = document.getElementById('expFilteredSum');
@@ -2943,6 +3134,9 @@
                         <td style="font-weight:800; color:#f87171;">- ${Number(item.quantity).toFixed(2)} ${unit}</td>
                         <td>${item.notes || '-'}</td>
                         <td class="write-only-control">
+                            <button type="button" class="action-icon-btn edit" onclick="openEditPositionItem('expense', '${item.id}')" title="تعديل المصروف">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
                             <button type="button" class="action-icon-btn delete" onclick="deleteDailyExpense('${item.id}')" title="حذف المصروف">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
@@ -2987,6 +3181,8 @@
                 return true;
             });
 
+            sortAscendingByDate(entries);
+
             const unit = getMaterialUnit(activeSelectedMaterialLog);
             const totalQty = entries.reduce((sum, item) => sum + getEntryActualLoad(item), 0);
             const totalPrice = entries.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
@@ -3021,6 +3217,9 @@
                         <td style="font-weight:800; color:var(--accent-gold);">${priceDisplay}</td>
                         <td>${item.notes || '-'}</td>
                         <td class="write-only-control">
+                            <button type="button" class="action-icon-btn edit" onclick="openEditPositionItem('entry', '${item.id}')" title="تعديل الحركة">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
                             <button type="button" class="action-icon-btn delete" onclick="deletePositionEntry('${item.id}')" title="حذف">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
